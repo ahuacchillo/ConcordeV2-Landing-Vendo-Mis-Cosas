@@ -225,7 +225,13 @@ const VM_CSS = `
 /* En Vendo Mis Cosas el catálogo demuestra artículos: se muestra solo el nombre.
    El propio OfferCard conserva el truncado de Negociable cuando el nombre no cabe. */
 /* La línea bajo el nombre (slot de año de OfferCard) muestra el cierre de cada artículo. */
-.vm-catalog .pcard__year { margin-top: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: pre-line; color: var(--muted); }
+/* Etiqueta de cierre: placa lila con reloj; «Cierra <día>» en violeta y la hora debajo en gris. */
+.vm-catalog .pcard__year { position: relative; margin-top: 8px; padding: 6px 8px 6px 28px; border-radius: 8px; background: var(--lav);
+  font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: pre-line; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vm-catalog .pcard__year::first-line { font-weight: 700; color: var(--v700); }
+.vm-catalog .pcard__year::before { content: ""; position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; background: var(--v700);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* Misma altura en todas: nombre en caja de 2 líneas + cierre en 2 líneas (día / hora). */
 .vm-catalog .pcard { height: auto; }
 .vm-catalog .pcard__body { height: auto; }
