@@ -17,6 +17,7 @@ import GlassButton, { GLASS_CSS } from "@/src/components/GlassButton";
 import OfferCard from "@/src/components/OfferCard";
 import { Vidrio, type Sec } from "@/src/components/Vidrio";
 import LandingShell from "@/src/blocks/landing-shell/desktop/LandingShell";
+import CierreTile, { type CierreVariant } from "./CierreTile";
 export { VENDO_MIS_COSAS_WIDTH, VENDO_MIS_COSAS_HEIGHT, VENDO_MIS_COSAS_MOBILE_WIDTH, VENDO_MIS_COSAS_MOBILE_HEIGHT } from "./dimensions";
 
 // PENDIENTE: el flujo «Publicar un artículo» aún no está en Concorde; mientras tanto el CTA lleva a Mi Garaje,
@@ -46,6 +47,11 @@ const CATALOG_ARTICLES = [
   { name: "Cocina Bosch", image: `${IMG}/catalogo/cocina-bosch.png`, alt: "Cocina Bosch", closes: "lun. 07 dic.\n5:00 p. m." },
 ];
 
+// Propuestas de tarjeta con el cierre (?cierre=a|b|c). ponytail: selector solo para revisión; quitarlo al elegir.
+const CIERRES: { id: CierreVariant | null; label: string }[] = [
+  { id: null, label: "Actual" }, { id: "a", label: "A · Sello" }, { id: "b", label: "B · Agenda" }, { id: "c", label: "C · Pie de cierre" },
+];
+
 // Accesos ya aprobados para el bloque que sigue al catálogo.
 const USES = [
   { id: "articulos", img: `${IMG}/publica.jpg`, href: PUBLICAR, title: "¿Dejaste de usarlo?", text: <>Publícalo en VMC y<br />recibe propuestas</>, cta: "Publicar", variant: "primary" as const },
@@ -66,7 +72,7 @@ const FAQ: [string, string][] = [
 ];
 
 // Contenido: un solo componente para escritorio y móvil (el shell lo monta en ambos lienzos).
-function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
+function VendoBody({ id, cierre }: { id: "d" | "m"; cierre: CierreVariant | null }): JSX.Element {
   const router = useRouter();
   const publicar = () => router.push(PUBLICAR);
   return (
@@ -93,8 +99,16 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
 
       {/* ── Catálogo de V2: misma anatomía de fecha + grilla del catálogo Negociable. ── */}
       <section className="vm-catalog" aria-label="Artículos publicados">
-        <div className="vm-catalog__grid">
-          {CATALOG_ARTICLES.map((article) => (
+        <nav className="vm-variants" aria-label="Propuestas de tarjeta con cierre">
+          <span>Tarjeta</span>
+          {CIERRES.map((c) => (
+            <a key={c.label} href={c.id ? `?cierre=${c.id}` : "?"} aria-current={c.id === cierre ? "page" : undefined}>{c.label}</a>
+          ))}
+        </nav>
+        <div className={cierre ? "vm-catalog__grid vm-catalog__grid--tiles" : "vm-catalog__grid"}>
+          {cierre ? CATALOG_ARTICLES.map((a) => (
+            <CierreTile key={a.name} name={a.name} image={a.image} alt={a.alt} closes={a.closes} variant={cierre} />
+          )) : CATALOG_ARTICLES.map((article) => (
             <div className="vm-catalog__item" key={article.name}>
               <OfferCard
                 variant="negotiable"
@@ -225,6 +239,13 @@ const VM_CSS = `
 /* En Vendo Mis Cosas el catálogo demuestra artículos: se muestra solo el nombre.
    El propio OfferCard conserva el truncado de Negociable cuando el nombre no cabe. */
 /* La línea bajo el nombre (slot de año de OfferCard) muestra el cierre de cada artículo. */
+.vm-catalog__grid--tiles { align-items: stretch; }
+.vm-variants { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 20px; padding: 6px; border-radius: 999px; background: #fff; border: 1px dashed #CDBDF5; }
+.vm-variants span { padding: 0 8px 0 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.vm-variants a { padding: 6px 12px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--v700); text-decoration: none; }
+.vm-variants a:hover { background: var(--lav); }
+.vm-variants a[aria-current] { color: #fff; background: var(--v700); }
+.vm-variants a:focus-visible { outline: 2px solid var(--v500); outline-offset: 2px; }
 /* Etiqueta de cierre: placa lila con reloj; «Cierra <día>» en violeta y la hora debajo en gris. */
 .vm-catalog .pcard__year { position: relative; margin-top: 8px; padding: 6px 8px 6px 28px; border-radius: 8px; background: var(--lav);
   font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: pre-line; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -442,6 +463,6 @@ const VM_CSS = `
 `;
 
 // Marco = LandingShell (el del Index: Header, Sidebar y drawer en celular).
-export default function VendoMisCosas(): JSX.Element {
-  return <LandingShell body={(id) => <VendoBody id={id} />} />;
+export default function VendoMisCosas({ cierre = null }: { cierre?: CierreVariant | null }): JSX.Element {
+  return <LandingShell body={(id) => <VendoBody id={id} cierre={cierre} />} />;
 }
