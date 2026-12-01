@@ -33,17 +33,15 @@ const PERKS: { icon: Sec; title: string; text: string }[] = [
 ];
 
 // Muestra visual del catálogo: no representa publicaciones, precios ni disponibilidad reales.
-// Cada artículo es independiente (un grupo de uno): sin cabeceras por día; el cierre va en su tarjeta.
-// Ordenados por el cierre más próximo. ponytail: textos fijos de muestra; con datos reales, formatear la fecha de cierre y ordenar por ella.
 const CATALOG_ARTICLES = [
-  { name: "PS5", image: `${IMG}/catalogo/ps5.png`, alt: "PS5", closes: "mar. 01 dic.\n9:00 p. m." },
-  { name: "iPhone 17", image: `${IMG}/catalogo/iphone-17.png`, alt: "iPhone 17", closes: "mié. 02 dic.\n12:00 p. m." },
-  { name: "Nintendo Switch Lite", image: `${IMG}/catalogo/nintendo-switch-lite.png`, alt: "Nintendo Switch Lite", closes: "mié. 02 dic.\n6:00 p. m." },
-  { name: "Macbook Pro", image: `${IMG}/catalogo/macbook-pro.png`, alt: "Macbook Pro", closes: "jue. 03 dic.\n10:30 a. m." },
-  { name: "Televisor Samsung", image: `${IMG}/catalogo/televisor-samsung.png`, alt: "Televisor Samsung", closes: "jue. 03 dic.\n7:00 p. m." },
-  { name: "Lavadora LG", image: `${IMG}/catalogo/lavadora-lg.png`, alt: "Lavadora LG", closes: "vie. 04 dic.\n3:00 p. m." },
-  { name: "Refrigerador LG", image: `${IMG}/catalogo/refrigerador-lg.png`, alt: "Refrigerador LG", closes: "sáb. 05 dic.\n11:00 a. m." },
-  { name: "Cocina Bosch", image: `${IMG}/catalogo/cocina-bosch.png`, alt: "Cocina Bosch", closes: "lun. 07 dic.\n5:00 p. m." },
+  { name: "Nintendo Switch Lite", image: `${IMG}/catalogo/nintendo-switch-lite.png`, alt: "Nintendo Switch Lite" },
+  { name: "PS5", image: `${IMG}/catalogo/ps5.png`, alt: "PS5" },
+  { name: "Refrigerador LG", image: `${IMG}/catalogo/refrigerador-lg.png`, alt: "Refrigerador LG" },
+  { name: "Televisor Samsung", image: `${IMG}/catalogo/televisor-samsung.png`, alt: "Televisor Samsung" },
+  { name: "Lavadora LG", image: `${IMG}/catalogo/lavadora-lg.png`, alt: "Lavadora LG" },
+  { name: "Cocina Bosch", image: `${IMG}/catalogo/cocina-bosch.png`, alt: "Cocina Bosch" },
+  { name: "Macbook Pro", image: `${IMG}/catalogo/macbook-pro.png`, alt: "Macbook Pro" },
+  { name: "iPhone 17", image: `${IMG}/catalogo/iphone-17.png`, alt: "iPhone 17" },
 ];
 
 // Accesos ya aprobados para el bloque que sigue al catálogo.
@@ -92,14 +90,17 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
       </div>
 
       {/* ── Catálogo de V2: misma anatomía de fecha + grilla del catálogo Negociable. ── */}
-      <section className="vm-catalog" aria-label="Artículos publicados">
+      <section className="vm-catalog" aria-labelledby="vm-catalog-date">
+        <header className="vm-catalog__header">
+          <h2 id="vm-catalog-date">VIE. 27 NOV.</h2>
+        </header>
         <div className="vm-catalog__grid">
           {CATALOG_ARTICLES.map((article) => (
             <div className="vm-catalog__item" key={article.name}>
               <OfferCard
                 variant="negotiable"
                 name={article.name}
-                year={`Cierra ${article.closes}`}
+                year=""
                 imageSrc={article.image}
                 imageAlt={article.alt}
                 elevated
@@ -218,18 +219,15 @@ const VM_CSS = `
 
 /* Catálogo V2: agrupación por fecha y tarjetas OfferCard del catálogo Negociable. */
 .vm-catalog { padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+.vm-catalog__header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.vm-catalog__header h2 { margin: 0; color: var(--v700); font-size: 14px; line-height: 20px; font-weight: 800; letter-spacing: 0.02em; }
 .vm-catalog__grid { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .vm-catalog__item { display: flex; justify-content: center; min-width: 0; min-height: 232px; }
 /* OfferCard conserva su CSS Concorde. Solo el contenedor ajusta su escala al espacio disponible. */
 .vm-catalog__item > .pcard { zoom: clamp(1, calc((100cqw - 48px) / 680px), 1.25); }
 /* En Vendo Mis Cosas el catálogo demuestra artículos: se muestra solo el nombre.
    El propio OfferCard conserva el truncado de Negociable cuando el nombre no cabe. */
-/* La línea bajo el nombre (slot de año de OfferCard) muestra el cierre de cada artículo. */
-.vm-catalog .pcard__year { margin-top: 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: pre-line; color: var(--muted); }
-/* Misma altura en todas: nombre en caja de 2 líneas + cierre en 2 líneas (día / hora). */
-.vm-catalog .pcard { height: auto; }
-.vm-catalog .pcard__body { height: auto; }
-.vm-catalog .pcard__name { min-height: 40px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vm-catalog .pcard__year { display: none; }
 
 /* Tarjetas blancas del cuerpo (mismo lenguaje de Subascars: bloques blancos sobre el lienzo). */
 .vm-card { border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 12px 28px -24px rgba(59,23,130,0.35); padding: 24px; }
