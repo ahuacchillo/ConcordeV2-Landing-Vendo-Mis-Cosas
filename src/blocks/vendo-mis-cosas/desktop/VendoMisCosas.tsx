@@ -34,17 +34,26 @@ const STEPS: { icon: Sec; label: string }[] = [
   { icon: "publicar", label: "Lo envías a revisión" },
 ];
 
+// Franja de beneficios (copy de producción): título de una línea + una frase corta, para leerse de un vistazo.
 const PERKS: { icon: Sec; title: string; text: string }[] = [
-  { icon: "articulos", title: "Artículos", text: "Tecnología, hogar y más" },
-  { icon: "publicaciones", title: "Tu expectativa", text: "Tú defines desde dónde negociar" },
-  { icon: "texto", title: "Publicación clara", text: "Fotos, detalles y categoría" },
+  { icon: "articulos", title: "Tus artículos", text: "Tecnología, hogar y más" },
+  { icon: "precio", title: "Tu expectativa", text: "Tú defines desde dónde negociar" },
+  { icon: "negociaciones", title: "Recibe propuestas", text: "Aceptas, contrapropones o rechazas" },
 ];
+
+// Fecha del catálogo como en producción («MAR. 1 DIC.»), en hora de Lima.
+function catalogDate(d = new Date()): string {
+  const parts = new Intl.DateTimeFormat("es-PE", { weekday: "short", day: "numeric", month: "short", timeZone: "America/Lima" }).formatToParts(d);
+  const get = (t: string) => (parts.find((x) => x.type === t)?.value ?? "").replace(".", "");
+  return `${get("weekday")}. ${get("day")} ${get("month")}.`.toUpperCase();
+}
 
 // Dos accesos (Julio 26/11): uno lleva a publicar artículos; el otro rescata a quien llegó buscando vender su carro
 // (recorrido propio: Valorizar → Publicar).
 const USES = [
-  { img: `${IMG}/publica.jpg`, href: PUBLICAR, title: "¿Algo que ya no usas?", text: "Publícalo en VMC y recibe propuestas.", cta: "Publicar", variant: "primary" as const },
-  { img: `${IMG}/vende-carro.jpg`, href: VALUAR, title: "¿O lo que buscabas era vender tu carro?", text: "Valorízalo y publícalo en VMC.", cta: "Valorizar", variant: "secondary" as const },
+  // Títulos de largo parecido para que las dos tarjetas queden parejas (misma retícula, mismo alto de título).
+  { img: `${IMG}/publica.jpg`, href: PUBLICAR, title: "¿Dejaste de usarlo?", text: "Publícalo en VMC y recibe propuestas.", cta: "Publicar", variant: "primary" as const },
+  { img: `${IMG}/vende-carro.jpg`, href: VALUAR, title: "¿Buscas vender tu carro?", text: "Valorízalo y publícalo en VMC.", cta: "Valorizar", variant: "secondary" as const },
 ];
 
 // Lo que se ve en el banner gráfico (departamentos del prototipo v4, taxonomía demostrativa).
@@ -91,13 +100,14 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
     return () => io.disconnect();
   }, []);
   return (
+    <>
     <div className="vm">
       {/* ── Hero ── */}
       <section className="vm-hero" ref={hero} aria-label="Vendo Mis Cosas">
         <div className="vm-hero__photo"><img src={`${IMG}/hero.jpg`} alt="" fetchPriority="high" /></div>
         <div className="vm-hero__copy">
           <h1>¡Llegó el momento<br /><em>de dejar ir y vender!</em></h1>
-          <p>¡Todo cambia y VMC también lo hace! Ahora también puedes<br />publicar todo eso que ya no usas o que necesitas vender</p>
+          <p>¡Todo cambia y VMC también lo hace! Ahora también puedes recibir propuestas por todo eso que ya no usas o que necesitas vender.</p>
           <div className="vm-hero__actions">
             <Button variant="primary" className="vm-hero__cta" onClick={publicar}>¡Publica ahora!</Button>
           </div>
@@ -111,6 +121,21 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
           ))}
         </ul>
       </div>
+
+      {/* ── Catálogo del día (como en producción). ponytail: sin backend en Concorde, siempre sale el estado vacío;
+          cuando llegue el catálogo, pintar la grilla si hay artículos y dejar este estado para cuando no los haya. ── */}
+      <section className="vm-card vm-catalog" aria-labelledby={`vm-catalog-date-${id}`}>
+        <header className="vm-catalog__header">
+          <h2 id={`vm-catalog-date-${id}`} suppressHydrationWarning>{catalogDate()}</h2>
+          <span>Artículos publicados</span>
+        </header>
+        <div className="vm-catalog__empty">
+          <Vidrio s="bolsa" size={48} />
+          <h3>Todavía no hay artículos para hoy</h3>
+          <p>Los artículos aprobados aparecen aquí para recibir propuestas. Publica el tuyo y sé de los primeros del día.</p>
+          <Button variant="primary" className="vm-catalog__cta" onClick={publicar}>Publicar mi artículo</Button>
+        </div>
+      </section>
 
       {/* ── ¿Cómo funciona? (fila de pasos como en Subascars) ── */}
       <section className="vm-card vm-steps" data-vm="pasos" aria-label="Cómo funciona">
@@ -229,18 +254,21 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
         <a className="hib-glass" href="https://www.vmcsubastas.com/centro-de-ayuda">Ir al Centro de Ayuda</a>
       </section>
 
-      {/* CTA fijo inferior (solo móvil). */}
-      <div className="vm-dock" data-on={pastHero || undefined} aria-hidden={!pastHero}>
-        <Button variant="primary" onClick={publicar} tabIndex={pastHero ? 0 : -1}>Publicar mi artículo</Button>
-      </div>
       <style>{GLASS_CSS + VM_CSS}</style>
     </div>
+    {/* CTA fijo inferior (solo móvil). Fuera de .vm: el contenedor de container queries atraparía el position: fixed. */}
+    <div className="vm-dock" data-on={pastHero || undefined} aria-hidden={!pastHero}>
+      <Button variant="primary" onClick={publicar} tabIndex={pastHero ? 0 : -1}>Publicar mi artículo</Button>
+    </div>
+    </>
   );
 }
 
 const VM_CSS = `
 .vm { --ink: #191C1C; --muted: #6B6878; --v900: #1C0B4F; --v800: #2E0F70; --v700: #3B1782; --v500: #8460E5; --lav: #F5F0FF; --line: #ECE6FB; --peach: var(--vmc-color-orange-600, #ED8936); --orange: var(--vmc-color-orange-600, #ED8936);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Container query: el layout responde al ancho real de la columna (948 con sidebar cerrado, 798 abierto), no a la ventana. */
+  container: vm / inline-size;
   width: 100%; padding: 16px 16px 64px; box-sizing: border-box; display: grid; gap: 16px; background: #fff; font-family: var(--vmc-font-display); color: var(--ink); }
 .vm *, .vm *::before, .vm *::after { box-sizing: border-box; }
 .vm ::selection { background: #E8DDFF; color: #22005C; }
@@ -248,35 +276,48 @@ const VM_CSS = `
 .vm em { font-style: normal; }
 
 /* Hero: anatomía .hp del Index, bajo (como el banner de Subascars, un poco más alto por la franja). */
-.vm-hero { position: relative; isolation: isolate; height: 320px; overflow: hidden; border-radius: 20px; color: #fff; background: var(--v800);
+.vm-hero { position: relative; isolation: isolate; height: 340px; overflow: hidden; border-radius: 20px; color: #fff; background: var(--v800);
   box-shadow: 0 24px 48px -28px rgba(34,0,92,0.55); }
 .vm-hero__photo { position: absolute; top: 0; right: 0; bottom: 0; width: 62%;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%); }
 .vm-hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; display: block; }
 .vm-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 80% at 0% 100%, rgba(237,137,54,0.28), transparent 60%); }
-.vm-hero__copy { position: absolute; top: 0; bottom: 36px; left: 36px; width: 57%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
-.vm-hero h1 { margin: 0; max-width: 17ch; font-size: clamp(34px, 4.2vw, 44px); line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; }
+/* bottom 56: deja libre la franja de beneficios que monta sobre el borde inferior. */
+.vm-hero__copy { position: absolute; top: 0; bottom: 56px; left: 40px; width: 52%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; }
+.vm-hero h1 { margin: 0; max-width: 17ch; font-size: clamp(32px, 4.8cqi, 46px); line-height: 1.02; font-weight: 800; letter-spacing: -0.035em; }
 .vm-hero h1 em { color: var(--orange); text-shadow: 0 2px 10px rgba(28, 11, 79, 0.72); }
-.vm-hero p { width: 112%; margin: 0; max-width: 52ch; font-size: 14px; line-height: 21px; font-weight: 500; color: #E8DDFF; text-shadow: 0 1px 8px rgba(28, 11, 79, 0.84); }
-.vm-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vm-hero p { margin: 0; max-width: 38ch; font-size: 15px; line-height: 22px; font-weight: 500; color: #E8DDFF; text-shadow: 0 1px 8px rgba(28, 11, 79, 0.84); }
+.vm-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
 .vm-hero__actions .vm-hero__cta { height: 44px; padding: 0 28px; font-size: 14px; line-height: 20px; }
 
 /* Franja de vidrio montada sobre el borde del hero (como «Formato de publicación» en Subascars). */
-.vm-proof { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: -52px 28px 0; padding: 12px 8px 12px 20px;
+/* Dos filas en todos los anchos: marca arriba y los tres beneficios (título de una línea + frase) en columnas parejas. */
+.vm-proof { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: -52px 28px 0; padding: 14px 8px;
   border-radius: 16px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.82);
   -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: 0 16px 32px -18px rgba(59,23,130,0.4); }
-.vm-proof__brand { margin: 0; padding-right: 20px; border-right: 1px solid #E4DCF8; }
+.vm-proof__brand { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 0 16px 10px; border-bottom: 1px solid #E4DCF8; }
 .vm-proof__brand strong { display: block; font-size: 17px; line-height: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--v700); }
 .vm-proof__brand span { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--orange); }
 .vm-proof ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .vm-proof li { display: flex; align-items: center; gap: 12px; padding: 0 16px; min-width: 0; }
 .vm-proof li + li { border-left: 1px solid #E4DCF8; }
-.vm-proof strong { display: block; font-size: 15px; line-height: 20px; font-weight: 800; color: var(--v700); }
+.vm-proof li > div { min-width: 0; }
+.vm-proof strong { display: block; font-size: 15px; line-height: 20px; font-weight: 800; color: var(--v700); white-space: nowrap; }
 .vm-proof span { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
 
 /* Tarjetas blancas del cuerpo (mismo lenguaje de Subascars: bloques blancos sobre el lienzo). */
 .vm-card { border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 12px 28px -24px rgba(59,23,130,0.35); padding: 24px; }
+/* Catálogo del día: fecha arriba y, sin artículos, un estado vacío con salida (publicar) en vez de una caja en blanco. */
+.vm-catalog { display: grid; gap: 16px; }
+.vm-catalog__header { display: flex; align-items: baseline; gap: 12px; }
+.vm-catalog__header h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 800; letter-spacing: 0.06em; color: var(--v700); }
+.vm-catalog__header span { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); }
+.vm-catalog__empty { display: grid; justify-items: center; gap: 8px; padding: 24px; text-align: center; border: 1px dashed #CDBDF5; border-radius: 16px;
+  background: radial-gradient(80% 120% at 50% 0%, #FFFFFF 0%, var(--lav) 100%); }
+.vm-catalog__empty h3 { margin: 8px 0 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--v700); }
+.vm-catalog__empty p { margin: 0; max-width: 46ch; font-size: 14px; line-height: 21px; color: var(--muted); }
+.vm-catalog__empty .vm-catalog__cta { margin-top: 8px; height: 44px; padding: 0 28px; font-size: 14px; }
 .vm-label { margin: 0; font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--v700); }
 
 /* ¿Cómo funciona? */
@@ -297,7 +338,7 @@ const VM_CSS = `
 .vm-center .vm-pill:not(:first-child) { margin-top: 48px; }
 .vm-title { margin: 0; max-width: 22ch; font-size: 36px; line-height: 1.15; font-weight: 800; letter-spacing: -0.035em; color: var(--v700); }
 .vm-title span { color: var(--v500); }
-.vm-categories-title { max-width: none; margin-bottom: 16px; text-align: center; white-space: nowrap; }
+.vm-categories-title { max-width: none; margin-bottom: 16px; text-align: center; white-space: nowrap; font-size: clamp(26px, 3.8cqi, 36px); }
 .vm-center .vm-title { max-width: 26ch; background: linear-gradient(100deg, #6E4BD7 0%, #735BE3 50%, #3AB7D1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .vm-center .vm-title span { color: inherit; }
 .vm-lead { margin: 0; max-width: 68ch; font-size: 15px; line-height: 23px; color: var(--v700); }
@@ -347,14 +388,13 @@ const VM_CSS = `
 .vm-sell li { padding: 6px 12px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 700; color: #fff;
   background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 /* Dos accesos con la misma anatomía clara: texto a la izquierda, foto de campaña a la derecha fundida con el lavanda. */
-.vm-use__opts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-auto-rows: 184px; gap: 12px; margin: 0; padding: 0; list-style: none; text-align: left; }
+.vm-use__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(184px, auto); gap: 12px; margin: 0; padding: 0; list-style: none; text-align: left; }
 .vm-use__opts li { position: relative; isolation: isolate; overflow: hidden; border: 1px solid #DDCFF7; border-radius: 18px; background: linear-gradient(120deg, #FFFFFF 0%, var(--lav) 60%, #EFE7FF 100%);
   box-shadow: 0 12px 20px -18px rgba(59,23,130,0.45); transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease), transform 200ms var(--ease); }
 /* Retícula común a las dos tarjetas: título en caja de 2 líneas alineado abajo, subtítulo a la misma altura, botón al pie. */
 .vm-use__opts li > div { display: grid; grid-template-rows: auto 1fr; justify-items: start; height: 100%; padding: 22px 24px; color: var(--muted); font-size: 14px; line-height: 20px; }
-.vm-use__opts span { display: grid; grid-template-rows: 46px auto; row-gap: 6px; max-width: 52%; }
+.vm-use__opts span { display: grid; grid-template-rows: 46px auto; row-gap: 6px; max-width: 48%; padding-bottom: 12px; }
 .vm-use__opts .pvbtn, .vm-use__opts .psec { align-self: end; margin: 0; }
-.vm-use__opts li:nth-child(2) span { max-width: 54%; }
 .vm-center .vm-use__opts .pvbtn { width: auto; }
 .vm-use__opts strong { align-self: end; font-size: 18px; line-height: 23px; font-weight: 800; letter-spacing: -0.02em; color: var(--v700); }
 /* Botones de Concorde a escala de tarjeta (misma pieza, alto y aire compactos). */
@@ -425,20 +465,47 @@ const VM_CSS = `
 .vm-help p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #E8DDFF; }
 .vm-help .hib-glass { height: 40px; padding-inline: 20px; white-space: nowrap; }
 
-.vm-dock { display: none; }
+.vm-dock { --ease: cubic-bezier(0.16, 1, 0.3, 1); display: none; }
 
+/* Columna angosta de escritorio (sidebar abierto, 798) y tablet: mismo layout, más compacto. */
+@container vm (max-width: 879px) {
+  .vm-hero__copy { left: 32px; width: 58%; }
+  .vm-hero__photo { width: 56%; }
+  .vm-hero p { max-width: 36ch; font-size: 14px; line-height: 21px; }
+  .vm-proof { margin: -52px 20px 0; }
+  .vm-proof li { padding: 0 12px; }
+  .vm-center { padding: 56px 24px 48px; }
+  .vm-categories-title { white-space: normal; }
+  .vm-sell figcaption { max-width: 64%; }
+  .vm-sell h2 { font-size: 28px; }
+  .vm-use__opts li > div { padding: 20px; }
+  .vm-use__opts span { max-width: 52%; font-size: 13px; line-height: 18px; }
+  .vm-use__opts strong { font-size: 16px; line-height: 21px; }
+  .vm-whatsapp h2 { width: 52%; }
+  .vm-whatsapp__icon { left: 60%; top: 58%; width: 80px; }
+}
 @media (max-width: 1023px) {
   .vm { padding: 14px 14px 104px; gap: 12px; }
+  .vm-dock { display: block; position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40; padding: 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 18px 36px -16px rgba(34,0,92,0.45);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transform: translateY(calc(100% + 24px)); opacity: 0; transition: transform 420ms var(--ease), opacity 240ms ease; }
+  .vm-dock[data-on] { transform: none; opacity: 1; }
+  .vm-dock .pvbtn { width: 100%; white-space: nowrap; }
+}
+/* Celular (columna < 640). */
+@container vm (max-width: 639px) {
   .vm-hero { height: auto; display: flex; flex-direction: column; border-radius: 18px; }
   .vm-hero__photo { position: relative; width: 100%; height: 200px; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
   .vm-hero__photo img { object-position: 62% 35%; }
   .vm-hero__copy { position: relative; left: 0; bottom: 0; width: 100%; padding: 0 20px 64px; margin-top: -28px; gap: 12px; }
+  .vm-hero p { max-width: none; }
   .vm-hero h1 { font-size: 34px; }
   .vm-hero__actions { width: 100%; }
   .vm-hero__actions > * { flex: 1 1 100%; }
   .vm-hero__actions .pvbtn { white-space: nowrap; padding-inline: 16px; }
   .vm-proof { grid-template-columns: minmax(0, 1fr); margin: -52px 12px 0; padding: 14px 4px 6px; }
-  .vm-proof__brand { padding: 0 12px 10px; border-right: 0; border-bottom: 1px solid #E4DCF8; }
+  .vm-proof__brand { display: block; padding: 0 12px 10px; }
   .vm-proof ul { grid-template-columns: minmax(0, 1fr); }
   .vm-proof li { padding: 10px 12px; }
   .vm-proof li + li { border-left: 0; border-top: 1px solid #E4DCF8; }
@@ -462,8 +529,7 @@ const VM_CSS = `
   .vm-sell h2 { font-size: 24px; }
   .vm-use__opts { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 168px; gap: 10px; }
   .vm-use__opts li > div { padding: 16px; }
-  .vm-use__opts span, .vm-use__opts li:nth-child(2) span { max-width: 50%; font-size: 13px; line-height: 18px; }
-  .vm-use__opts li:nth-child(2) span { max-width: 58%; }
+  .vm-use__opts span { max-width: 56%; }
   .vm-use__opts li:nth-child(2) img { transform: translateX(14%); }
   .vm-use__opts strong { font-size: 16px; line-height: 21px; }
   .vm-whatsapp { width: 100%; height: 200px; }
@@ -479,15 +545,8 @@ const VM_CSS = `
   .vm-faq details p { padding: 0 16px 16px; }
   .vm-help { flex-direction: column; align-items: flex-start; padding: 20px; }
   .vm-help .hib-glass { width: 100%; justify-content: center; }
-  .vm-dock { display: block; position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40; padding: 8px; border-radius: 999px;
-    background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 18px 36px -16px rgba(34,0,92,0.45);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    transform: translateY(calc(100% + 24px)); opacity: 0; transition: transform 420ms var(--ease), opacity 240ms ease; }
-  .vm-dock[data-on] { transform: none; opacity: 1; }
-  .vm-dock .pvbtn { width: 100%; white-space: nowrap; }
-}
-@media (min-width: 900px) {
-  .vm-title.vm-categories-title { max-width: none !important; font-size: 36px !important; white-space: nowrap !important; }
+  .vm-catalog__empty { padding: 24px 16px; }
+  .vm-catalog__empty .vm-catalog__cta { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vm-dock { transition: none; }
