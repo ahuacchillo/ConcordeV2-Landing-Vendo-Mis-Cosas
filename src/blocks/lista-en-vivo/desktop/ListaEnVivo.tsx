@@ -9,6 +9,7 @@
 import type { JSX } from "react";
 
 import OfferCard from "@/src/components/OfferCard";
+import OfertaTile, { type TileVariant } from "./OfertaTile";
 import TodayIcon from "@/src/components/TodayIcon";
 import OfferIcon from "@/src/components/OfferIcon";
 import CategoryIcon from "@/src/components/CategoryIcon";
@@ -47,9 +48,20 @@ const NAV: SidebarNavItem[] = [
   { id: "empresas", icon: (s) => <BusinessIcon size={22} state={s} />, label: "Empresas", count: 2 },
 ];
 
-function ListaBody(): JSX.Element {
+// Propuestas de tarjeta (?card=a|b|c); sin parámetro, la tarjeta actual (OfferCard).
+const CARDS: { id: TileVariant | null; label: string }[] = [
+  { id: null, label: "Actual" }, { id: "a", label: "A · Vitrina" }, { id: "b", label: "B · Precio primero" }, { id: "c", label: "C · Agenda" },
+];
+
+function ListaBody({ card }: { card: TileVariant | null }): JSX.Element {
   return (
     <div className="lv">
+      <nav className="lv-variants" aria-label="Propuestas de tarjeta">
+        <span>Tarjeta</span>
+        {CARDS.map((c) => (
+          <a key={c.label} href={c.id ? `?card=${c.id}` : "?"} aria-current={c.id === card ? "page" : undefined}>{c.label}</a>
+        ))}
+      </nav>
       <section className="lv-banner" aria-label="Subastas de autos en vivo">
         <img src={`${CDN}/front/images/offer-listing/banner-live.webp`} alt="" />
         <h1>Subastas de autos en vivo</h1>
@@ -57,7 +69,7 @@ function ListaBody(): JSX.Element {
       </section>
       <section className="lv-list" aria-label="Ofertas en vivo">
         <div className="lv-grid">
-          {OFFERS.map((o) => (
+          {card ? OFFERS.map((o) => <OfertaTile key={o.id} o={o} variant={card} />) : OFFERS.map((o) => (
             <a className="lv-item" key={o.id} href={`https://www.vmcsubastas.com/oferta/${o.id}`} aria-label={`Ver detalle de ${o.name} ${o.year}`}>
               <OfferCard variant="live" name={o.name} year={o.year} price={o.price} imageSrc={o.img} imageAlt={`${o.name} ${o.year}`}
                 detail={`Inicia ${o.starts}`} elevated interactive={false} />
@@ -85,6 +97,13 @@ const LV_CSS = `
 /* Un solo grid continuo, sin cabeceras por día. */
 .lv-list { padding: 16px; border: 1px solid rgba(32,0,104,0.07); border-radius: 8px; background: #fff; box-shadow: 0 2px 10px rgba(32,0,104,0.06); }
 .lv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+/* Selector de propuestas (solo para revisar; no es parte de la pantalla). */
+.lv-variants { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: #fff; border: 1px dashed #CDBDF5; justify-self: start; }
+.lv-variants span { padding: 0 8px 0 10px; font-size: 12px; font-weight: 700; color: #6B6878; }
+.lv-variants a { padding: 6px 12px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 700; color: #3B1782; text-decoration: none; }
+.lv-variants a:hover { background: #F5F0FF; }
+.lv-variants a[aria-current] { color: #fff; background: #3B1782; }
+.lv-variants a:focus-visible { outline: 2px solid #8460E5; outline-offset: 2px; }
 .lv-item { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 8px; }
 .lv-item:focus-visible { outline: 2px solid #8460E5; outline-offset: 3px; }
 /* OfferCard fluida: ancho de la celda, foto en proporción, igual altura (nombre en 1 línea como producción, inicio en 2 líneas). */
@@ -106,6 +125,6 @@ const LV_CSS = `
 @media (max-width: 1023px) { .lv { padding: 14px 14px 32px; gap: 12px; } }
 `;
 
-export default function ListaEnVivo(): JSX.Element {
-  return <LandingShell body={() => <ListaBody />} primaryItems={NAV} defaultActiveId="oferta" />;
+export default function ListaEnVivo({ card = null }: { card?: TileVariant | null }): JSX.Element {
+  return <LandingShell body={() => <ListaBody card={card} />} primaryItems={NAV} defaultActiveId="oferta" />;
 }
