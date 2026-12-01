@@ -8,8 +8,9 @@
  *   c «Agenda»: el día como ficha de calendario junto al nombre; el precio cierra la tarjeta.
  * Todas: misma altura (columna flexible, nombre en caja de 2 líneas), favorito, enlace a la oferta y barra En vivo naranja.
  */
-import { useState } from "react";
 import type { JSX } from "react";
+
+import LikeButton from "@/src/components/LikeButton";
 
 import { Vidrio } from "@/src/components/Vidrio";
 
@@ -17,15 +18,9 @@ export type TileVariant = "a" | "b" | "c";
 
 export type Oferta = { id: number; name: string; year: string; price: string; img: string; starts: string };
 
-function Heart({ on, onToggle }: { on: boolean; onToggle: () => void }): JSX.Element {
-  return (
-    <button type="button" className="ot-fav" aria-pressed={on} aria-label={on ? "Quitar de favoritos" : "Marcar oferta como favorita"} onClick={onToggle}>
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-        <path d="M12 20.3s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.5-7.5 10.1-7.5 10.1Z"
-          fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    </button>
-  );
+// Favorito: LikeButton de Concorde (md, 32 px), el mismo de OfferCard.
+function Heart({ label }: { label: string }): JSX.Element {
+  return <span className="ot-fav"><LikeButton size="md" aria-label={`Guardar ${label}`} /></span>;
 }
 
 // «US$ 4,699» → monto grande con la moneda pequeña delante (como el precio de Best Buy).
@@ -35,7 +30,6 @@ function Price({ value }: { value: string }): JSX.Element {
 }
 
 export default function OfertaTile({ o, variant }: { o: Oferta; variant: TileVariant }): JSX.Element {
-  const [fav, setFav] = useState(false);
   const [day, time] = o.starts.split("\n");
   const [wd, dd, mm] = day.replace(/\./g, "").split(" ");
   const label = `${o.name}${o.year ? ` ${o.year}` : ""}`;
@@ -46,7 +40,7 @@ export default function OfertaTile({ o, variant }: { o: Oferta; variant: TileVar
       <div className="ot-photo">
         <img src={o.img} alt={label} loading="lazy" />
         {variant === "a" ? <span className="ot-live">En vivo</span> : null}
-        {variant !== "c" ? <Heart on={fav} onToggle={() => setFav(!fav)} /> : null}
+        {variant !== "c" ? <Heart label={label} /> : null}
       </div>
       <div className="ot-body">
         {variant === "c" ? (
@@ -67,7 +61,7 @@ export default function OfertaTile({ o, variant }: { o: Oferta; variant: TileVar
         <div className="ot-foot">
           {variant === "b" ? <Vidrio s="precio" size={28} /> : null}
           <div className="ot-pricebox"><span className="ot-plabel">Precio base</span><Price value={o.price} /></div>
-          {variant === "c" ? <Heart on={fav} onToggle={() => setFav(!fav)} /> : null}
+          {variant === "c" ? <Heart label={label} /> : null}
         </div>
         {variant === "a" ? <span className="ot-cta" aria-hidden>Ver oferta</span> : null}
       </div>
@@ -96,11 +90,7 @@ const OT_CSS = `
 .ot-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--ease); }
 .ot:hover .ot-photo img { transform: scale(1.03); }
 
-.ot-fav { position: absolute; z-index: 2; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
-  color: var(--v600); background: rgba(255,255,255,0.92); box-shadow: 0 4px 12px -4px rgba(28,11,79,0.35); cursor: pointer; transition: transform 160ms var(--ease), color 160ms; }
-.ot-fav:hover { transform: scale(1.08); }
-.ot-fav[aria-pressed="true"] { color: #D9467A; }
-.ot-fav:focus-visible { outline: 2px solid var(--v500); outline-offset: 2px; }
+.ot-fav { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; }
 
 .ot-body { display: flex; flex-direction: column; flex: 1; gap: 2px; padding: 14px 14px 18px; }
 /* Nombre + año en una caja de alto fijo (nombre hasta 2 líneas): el año queda pegado al nombre y todas las tarjetas igualan. */
@@ -138,7 +128,7 @@ const OT_CSS = `
 .ot-cal b { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ot--c .ot-when { margin-top: 6px; color: #B4541A; }
 .ot--c .ot-foot { justify-content: space-between; border-top: 1px solid var(--line); margin-top: auto; }
-.ot--c .ot-fav { position: relative; z-index: 2; top: auto; right: auto; background: var(--plate); box-shadow: none; }
+.ot--c .ot-fav { position: relative; z-index: 2; top: auto; right: auto; }
 
 /* Tarjeta angosta (2 columnas en celular, ~170 px). */
 @container ot (max-width: 220px) {
@@ -151,10 +141,9 @@ const OT_CSS = `
   .ot-head { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ot-cal { display: inline-flex; justify-self: start; align-items: baseline; gap: 5px; padding: 3px 9px; border-radius: 8px; }
   .ot-cal b { font-size: 15px; line-height: 20px; }
-  .ot--c .ot-fav { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ot, .ot-photo img, .ot-fav, .ot-cta { transition: none; }
+  .ot, .ot-photo img, .ot-cta { transition: none; }
   .ot:hover { transform: none; }
   .ot:hover .ot-photo img { transform: none; }
 }

@@ -5,19 +5,9 @@
  * El cierre va como sello con reloj sobre la foto: «Cierra hoy 9:00pm» si cierra hoy, si no «Cierra 01/12».
  * Propia del bloque: OfferCard no cambia. Barra turquesa de Negociable.
  */
-import { useState } from "react";
 import type { JSX } from "react";
 
-function Heart({ on, onToggle }: { on: boolean; onToggle: () => void }): JSX.Element {
-  return (
-    <button type="button" className="ct-fav" aria-pressed={on} aria-label={on ? "Quitar de favoritos" : "Marcar como favorito"} onClick={onToggle}>
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-        <path d="M12 20.3s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.5-7.5 10.1-7.5 10.1Z"
-          fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    </button>
-  );
-}
+import LikeButton from "@/src/components/LikeButton";
 
 const two = (n: number): string => String(n).padStart(2, "0");
 
@@ -30,7 +20,6 @@ export function cierreLabel(at: Date, now: Date): string {
 
 /** `at`/`now` son null en el servidor: el sello se reserva sin texto hasta conocer la fecha del navegador. */
 export default function CierreTile({ name, image, alt, at, now }: { name: string; image: string; alt: string; at: Date | null; now: Date | null }): JSX.Element {
-  const [fav, setFav] = useState(false);
   return (
     <article className="ct">
       <div className="ct-photo">
@@ -41,7 +30,7 @@ export default function CierreTile({ name, image, alt, at, now }: { name: string
           </svg>
           {at && now ? cierreLabel(at, now) : "Cierra"}
         </span>
-        <Heart on={fav} onToggle={() => setFav(!fav)} />
+        <span className="ct-fav"><LikeButton size="md" aria-label={`Guardar ${name}`} /></span>
       </div>
       <div className="ct-body"><h3 className="ct-name">{name}</h3></div>
       <style href="vm-cierre-tile" precedence="default">{CT_CSS}</style>
@@ -64,11 +53,8 @@ const CT_CSS = `
 .ct-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--ease); }
 .ct:hover .ct-photo img { transform: scale(1.03); }
 
-.ct-fav { position: absolute; z-index: 2; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
-  color: var(--v600); background: rgba(255,255,255,0.92); box-shadow: 0 4px 12px -4px rgba(28,11,79,0.35); cursor: pointer; transition: transform 160ms var(--ease), color 160ms; }
-.ct-fav:hover { transform: scale(1.08); }
-.ct-fav[aria-pressed="true"] { color: #D9467A; }
-.ct-fav:focus-visible { outline: 2px solid var(--v500); outline-offset: 2px; }
+/* Favorito: LikeButton de Concorde (md, 32 px) sobre la foto. */
+.ct-fav { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; }
 
 /* Sello de cierre sobre la foto. */
 .ct-seal { position: absolute; z-index: 2; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 16px); padding: 5px 10px 5px 8px; border-radius: 999px;
@@ -86,7 +72,7 @@ const CT_CSS = `
   .ct-seal { padding: 4px 8px 4px 6px; font-size: 11px; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ct, .ct-photo img, .ct-fav { transition: none; }
+  .ct, .ct-photo img { transition: none; }
   .ct:hover { transform: none; }
   .ct:hover .ct-photo img { transform: none; }
 }
