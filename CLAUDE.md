@@ -25,6 +25,18 @@ Open http://localhost:3000 to see the component catalog. Handoff pages are avail
 
 ---
 
+## Publicar y revisar (desde 2026-12-01)
+
+Este repo se publica en Vercel **por Git**, desde un fork en la cuenta GitHub `ahuacchillo` (el plan Hobby del equipo `ahuacchillo-5451s-projects` solo puede conectarse a repos de esa cuenta). Ya no se publica a mano con `vercel deploy`.
+
+- **Remote `lab`** = fork `git@github-subastop:ahuacchillo/ConcordeV2-Landing-Vendo-Mis-Cosas.git`. Si falta: `git remote add lab git@github-subastop:ahuacchillo/ConcordeV2-Landing-Vendo-Mis-Cosas.git`.
+- **Link fijo por rama**: trabaja en tu rama y haz `git push lab <rama>`. Vercel la construye y la deja en
+  `https://vmc-vendo-mis-cosas-landing-git-<rama>-ahuacchillo-5451s-projects.vercel.app` (las `/` de la rama pasan a `-`). El link no cambia entre pushes y abre sin login.
+- **Producción** (`https://vmc-vendo-mis-cosas-landing.vercel.app`) = push a la rama de producción del lab: `ahuacchillo/vmc-landing-vendo-mis` (la misma rama que se entrega a Francis). Nada más publica producción.
+- **Entrega**: a Francis se le sigue entregando con push de la rama a `origin` (`apuherrerafo/ConcordeV2-Landing-Vendo-Mis-Cosas`), como hasta ahora. Para publicar producción haz los dos pushes: `git push origin <rama> && git push lab <rama>`. El fork `lab` es adicional, no reemplaza la entrega.
+- Commits en español.
+- Las URLs de embed que usa Julio (`/blocks/vendo-mis-cosas-2/embed`, `/blocks/lista-en-vivo/embed?card=b`) cuelgan de producción: revisa en tu link de rama antes de empujar a la rama de producción.
+
 ## Project Overview
 
 **Concorde** is a Next.js-based component library for **Voyager Design System**. It serves as a bridge between design (Figma + Voyager DS preview site) and code, enabling designers to hand off production-ready components to engineers.
