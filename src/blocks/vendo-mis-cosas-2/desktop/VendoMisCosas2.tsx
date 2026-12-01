@@ -74,7 +74,7 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
         <div className="vm-hero__photo"><img src={`${IMG}/hero.jpg`} alt="" fetchPriority="high" /></div>
         <div className="vm-hero__copy">
           <h1>¡Llegó el momento<br /><em>de dejar ir y vender!</em></h1>
-          <p>¡Todo cambia y VMC también lo hace! Ahora también puedes<br />recibir propuestas por todo eso que ya no usas o que necesitas vender</p>
+          <p>¡Todo cambia y VMC también lo hace! Ahora también puedes recibir propuestas por todo eso que ya no usas o que necesitas vender.</p>
           <div className="vm-hero__actions">
             <Button variant="primary" className="vm-hero__cta" onClick={publicar}>¡Publica ahora!</Button>
           </div>
@@ -178,6 +178,8 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
 const VM_CSS = `
 .vm { --ink: #191C1C; --muted: #6B6878; --v900: #1C0B4F; --v800: #2E0F70; --v700: #3B1782; --v500: #8460E5; --lav: #F5F0FF; --line: #ECE6FB; --peach: var(--vmc-color-orange-600, #ED8936); --orange: var(--vmc-color-orange-600, #ED8936);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Container query: el layout responde al ancho real de la columna (948 con sidebar cerrado, 798 abierto), no a la ventana. */
+  container: vm / inline-size;
   width: 100%; padding: 16px 16px 64px; box-sizing: border-box; display: grid; gap: 16px; background: #fff; font-family: var(--vmc-font-display); color: var(--ink); }
 .vm *, .vm *::before, .vm *::after { box-sizing: border-box; }
 .vm ::selection { background: #E8DDFF; color: #22005C; }
@@ -185,31 +187,34 @@ const VM_CSS = `
 .vm em { font-style: normal; }
 
 /* Hero: anatomía .hp del Index, bajo (como el banner de Subascars, un poco más alto por la franja). */
-.vm-hero { position: relative; isolation: isolate; height: 320px; overflow: hidden; border-radius: 20px; color: #fff; background: var(--v800);
+.vm-hero { position: relative; isolation: isolate; height: 340px; overflow: hidden; border-radius: 20px; color: #fff; background: var(--v800);
   box-shadow: 0 24px 48px -28px rgba(34,0,92,0.55); }
 .vm-hero__photo { position: absolute; top: 0; right: 0; bottom: 0; width: 62%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 52%); mask-image: linear-gradient(90deg, transparent 0%, #000 52%); }
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%); }
 .vm-hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; display: block; }
 .vm-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 80% at 0% 100%, rgba(237,137,54,0.28), transparent 60%); }
-.vm-hero__copy { position: absolute; top: 0; bottom: 36px; left: 36px; width: 57%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
-.vm-hero h1 { margin: 0; max-width: 17ch; font-size: clamp(34px, 4.2vw, 44px); line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; }
+/* bottom 56: deja libre la franja de beneficios que monta sobre el borde inferior. */
+.vm-hero__copy { position: absolute; top: 0; bottom: 56px; left: 40px; width: 52%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; }
+.vm-hero h1 { margin: 0; max-width: 17ch; font-size: clamp(32px, 4.8cqi, 46px); line-height: 1.02; font-weight: 800; letter-spacing: -0.035em; }
 .vm-hero h1 em { color: var(--orange); text-shadow: 0 2px 10px rgba(28, 11, 79, 0.72); }
-.vm-hero p { width: 112%; margin: 0; max-width: 52ch; font-size: 14px; line-height: 21px; font-weight: 500; color: #E8DDFF; text-shadow: 0 1px 8px rgba(28, 11, 79, 0.84); }
-.vm-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vm-hero p { margin: 0; max-width: 38ch; font-size: 15px; line-height: 22px; font-weight: 500; color: #E8DDFF; text-shadow: 0 1px 8px rgba(28, 11, 79, 0.84); }
+.vm-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
 .vm-hero__actions .vm-hero__cta { height: 44px; padding: 0 28px; font-size: 14px; line-height: 20px; }
 
 /* Franja de vidrio montada sobre el borde del hero (como «Formato de publicación» en Subascars). */
-.vm-proof { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: -52px 28px 0; padding: 12px 8px 12px 20px;
+/* Dos filas en todos los anchos: marca arriba y los tres beneficios (título de una línea + frase) en columnas parejas. */
+.vm-proof { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: -52px 28px 0; padding: 14px 8px;
   border-radius: 16px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.82);
   -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: 0 16px 32px -18px rgba(59,23,130,0.4); }
-.vm-proof__brand { margin: 0; padding-right: 20px; border-right: 1px solid #E4DCF8; }
+.vm-proof__brand { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 0 16px 10px; border-bottom: 1px solid #E4DCF8; }
 .vm-proof__brand strong { display: block; font-size: 17px; line-height: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--v700); }
 .vm-proof__brand span { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--orange); }
 .vm-proof ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .vm-proof li { display: flex; align-items: center; gap: 12px; padding: 0 16px; min-width: 0; }
 .vm-proof li + li { border-left: 1px solid #E4DCF8; }
-.vm-proof strong { display: block; font-size: 15px; line-height: 20px; font-weight: 800; color: var(--v700); }
+.vm-proof li > div { min-width: 0; }
+.vm-proof strong { display: block; font-size: 15px; line-height: 20px; font-weight: 800; color: var(--v700); white-space: nowrap; }
 .vm-proof span { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
 
 /* Catálogo V2: agrupación por fecha y tarjetas OfferCard del catálogo Negociable. */
@@ -349,18 +354,36 @@ const VM_CSS = `
 
 .vm-dock { display: none; }
 
+/* Columna angosta de escritorio (sidebar abierto, 798): mismo diseño, retícula ajustada para que nada se monte ni se corte.
+   Con el sidebar cerrado (948) no aplica y se ve igual que producción. */
+@media (min-width: 1024px) {
+  @container vm (max-width: 879px) {
+    .vm-hero__copy { left: 32px; width: 58%; }
+    .vm-hero__photo { width: 56%; }
+    .vm-hero p { max-width: 36ch; font-size: 14px; line-height: 21px; }
+    .vm-proof { margin: -52px 20px 0; }
+    .vm-proof li { padding: 0 12px; }
+    .vm-use__opts { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(184px, auto); }
+    .vm-use__opts li > div { padding: 20px; }
+    .vm-use__opts span, .vm-use__opts li:nth-child(2) span { max-width: 56%; font-size: 13px; line-height: 18px; }
+    .vm-use__opts strong { font-size: 16px; line-height: 21px; }
+    .vm-use__opts li:nth-child(2) img { transform: translateX(12%); }
+  }
+}
+
 @media (max-width: 1023px) {
   .vm { padding: 14px 14px 104px; gap: 12px; }
   .vm-hero { height: auto; display: flex; flex-direction: column; border-radius: 18px; }
   .vm-hero__photo { position: relative; width: 100%; height: 200px; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
   .vm-hero__photo img { object-position: 62% 35%; }
   .vm-hero__copy { position: relative; left: 0; bottom: 0; width: 100%; padding: 0 20px 64px; margin-top: -28px; gap: 12px; }
+  .vm-hero p { max-width: none; }
   .vm-hero h1 { font-size: 34px; }
   .vm-hero__actions { width: 100%; }
   .vm-hero__actions > * { flex: 1 1 100%; }
   .vm-hero__actions .pvbtn { white-space: nowrap; padding-inline: 16px; }
   .vm-proof { grid-template-columns: minmax(0, 1fr); margin: -52px 12px 0; padding: 14px 4px 6px; }
-  .vm-proof__brand { padding: 0 12px 10px; border-right: 0; border-bottom: 1px solid #E4DCF8; }
+  .vm-proof__brand { display: block; padding: 0 12px 10px; }
   .vm-proof ul { grid-template-columns: minmax(0, 1fr); }
   .vm-proof li { padding: 10px 12px; }
   .vm-proof li + li { border-left: 0; border-top: 1px solid #E4DCF8; }
