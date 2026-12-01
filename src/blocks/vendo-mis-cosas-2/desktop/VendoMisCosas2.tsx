@@ -9,15 +9,15 @@
  * Sin backend ni cifras: costo de publicar, modalidad y plazos siguen sin confirmar y no se muestran.
  * Los vehículos siguen su propio recorrido (Valorizar → Publicar); esta landing es para artículos.
  */
+import { useSyncExternalStore } from "react";
 import type { JSX } from "react";
 import { useRouter } from "next/navigation";
 
 import Button from "@/src/components/Button";
 import GlassButton, { GLASS_CSS } from "@/src/components/GlassButton";
-import OfferCard from "@/src/components/OfferCard";
 import { Vidrio, type Sec } from "@/src/components/Vidrio";
 import LandingShell from "@/src/blocks/landing-shell/desktop/LandingShell";
-import CierreTile, { type CierreVariant } from "./CierreTile";
+import CierreTile from "./CierreTile";
 export { VENDO_MIS_COSAS_WIDTH, VENDO_MIS_COSAS_HEIGHT, VENDO_MIS_COSAS_MOBILE_WIDTH, VENDO_MIS_COSAS_MOBILE_HEIGHT } from "./dimensions";
 
 // PENDIENTE: el flujo «Publicar un artículo» aún no está en Concorde; mientras tanto el CTA lleva a Mi Garaje,
@@ -34,23 +34,35 @@ const PERKS: { icon: Sec; title: string; text: string }[] = [
 ];
 
 // Muestra visual del catálogo: no representa publicaciones, precios ni disponibilidad reales.
-// Cada artículo es independiente (un grupo de uno): sin cabeceras por día; el cierre va en su tarjeta.
-// Ordenados por el cierre más próximo. ponytail: textos fijos de muestra; con datos reales, formatear la fecha de cierre y ordenar por ella.
-const CATALOG_ARTICLES = [
-  { name: "PS5", image: `${IMG}/catalogo/ps5.png`, alt: "PS5", closes: "mar. 01 dic.\n9:00 p. m." },
-  { name: "iPhone 17", image: `${IMG}/catalogo/iphone-17.png`, alt: "iPhone 17", closes: "mié. 02 dic.\n12:00 p. m." },
-  { name: "Nintendo Switch Lite", image: `${IMG}/catalogo/nintendo-switch-lite.png`, alt: "Nintendo Switch Lite", closes: "mié. 02 dic.\n6:00 p. m." },
-  { name: "Macbook Pro", image: `${IMG}/catalogo/macbook-pro.png`, alt: "Macbook Pro", closes: "jue. 03 dic.\n10:30 a. m." },
-  { name: "Televisor Samsung", image: `${IMG}/catalogo/televisor-samsung.png`, alt: "Televisor Samsung", closes: "jue. 03 dic.\n7:00 p. m." },
-  { name: "Lavadora LG", image: `${IMG}/catalogo/lavadora-lg.png`, alt: "Lavadora LG", closes: "vie. 04 dic.\n3:00 p. m." },
-  { name: "Refrigerador LG", image: `${IMG}/catalogo/refrigerador-lg.png`, alt: "Refrigerador LG", closes: "sáb. 05 dic.\n11:00 a. m." },
-  { name: "Cocina Bosch", image: `${IMG}/catalogo/cocina-bosch.png`, alt: "Cocina Bosch", closes: "lun. 07 dic.\n5:00 p. m." },
+// Cierres relativos a hoy (fecha del navegador) para que siempre haya casos «hoy» y ninguno quede en el pasado.
+// `day` = días desde hoy; los de hoy cierran 1 h y 3 h después de la próxima media hora (tope 11:00pm / 11:30pm).
+// Ordenados por el cierre más próximo. ponytail: muestras fijas; con datos reales, usar la fecha de cierre y ordenar por ella.
+const CATALOG_ARTICLES: { name: string; image: string; alt: string; day: number; h: number; m: number }[] = [
+  { name: "PS5", image: `${IMG}/catalogo/ps5.png`, alt: "PS5", day: 0, h: 1, m: 0 },
+  { name: "iPhone 17", image: `${IMG}/catalogo/iphone-17.png`, alt: "iPhone 17", day: 0, h: 3, m: 0 },
+  { name: "Nintendo Switch Lite", image: `${IMG}/catalogo/nintendo-switch-lite.png`, alt: "Nintendo Switch Lite", day: 1, h: 12, m: 0 },
+  { name: "Macbook Pro", image: `${IMG}/catalogo/macbook-pro.png`, alt: "Macbook Pro", day: 1, h: 18, m: 0 },
+  { name: "Televisor Samsung", image: `${IMG}/catalogo/televisor-samsung.png`, alt: "Televisor Samsung", day: 2, h: 10, m: 30 },
+  { name: "Lavadora LG", image: `${IMG}/catalogo/lavadora-lg.png`, alt: "Lavadora LG", day: 3, h: 19, m: 0 },
+  { name: "Refrigerador LG", image: `${IMG}/catalogo/refrigerador-lg.png`, alt: "Refrigerador LG", day: 4, h: 15, m: 0 },
+  { name: "Cocina Bosch", image: `${IMG}/catalogo/cocina-bosch.png`, alt: "Cocina Bosch", day: 6, h: 11, m: 0 },
 ];
 
-// Propuestas de tarjeta con el cierre (?cierre=a|b|c). ponytail: selector solo para revisión; quitarlo al elegir.
-const CIERRES: { id: CierreVariant | null; label: string }[] = [
-  { id: null, label: "Actual" }, { id: "a", label: "A · Sello" }, { id: "b", label: "B · Agenda" }, { id: "c", label: "C · Pie de cierre" },
-];
+/** Fecha de cierre de una muestra: días siguientes a hora fija; hoy, relativo a la próxima media hora con tope antes de medianoche. */
+function closeAt(a: { day: number; h: number; m: number }, now: Date): Date {
+  const d = new Date(now); d.setSeconds(0, 0);
+  if (a.day > 0) { d.setDate(d.getDate() + a.day); d.setHours(a.h, a.m); return d; }
+  d.setMinutes(Math.ceil(d.getMinutes() / 30) * 30 + a.h * 60); // próxima media hora + h horas
+  const cap = new Date(now); cap.setHours(23, a.h === 1 ? 0 : 30, 0, 0); // ponytail: después de 11pm el caso «hoy» puede quedar en el pasado
+  return d.getDate() !== now.getDate() || d > cap ? cap : d;
+}
+
+// «Ahora» del navegador, fijo por carga (null en el servidor: evita desajustes de hidratación).
+let clientNow: Date | null = null;
+const noop = () => () => {};
+const getNow = () => (clientNow ??= new Date());
+const getServerNow = () => null;
+
 
 // Accesos ya aprobados para el bloque que sigue al catálogo.
 const USES = [
@@ -72,8 +84,9 @@ const FAQ: [string, string][] = [
 ];
 
 // Contenido: un solo componente para escritorio y móvil (el shell lo monta en ambos lienzos).
-function VendoBody({ id, cierre }: { id: "d" | "m"; cierre: CierreVariant | null }): JSX.Element {
+function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
   const router = useRouter();
+  const now = useSyncExternalStore(noop, getNow, getServerNow);
   const publicar = () => router.push(PUBLICAR);
   return (
     <div className="vm">
@@ -99,27 +112,9 @@ function VendoBody({ id, cierre }: { id: "d" | "m"; cierre: CierreVariant | null
 
       {/* ── Catálogo de V2: misma anatomía de fecha + grilla del catálogo Negociable. ── */}
       <section className="vm-catalog" aria-label="Artículos publicados">
-        <nav className="vm-variants" aria-label="Propuestas de tarjeta con cierre">
-          <span>Tarjeta</span>
-          {CIERRES.map((c) => (
-            <a key={c.label} href={c.id ? `?cierre=${c.id}` : "?"} aria-current={c.id === cierre ? "page" : undefined}>{c.label}</a>
-          ))}
-        </nav>
-        <div className={cierre ? "vm-catalog__grid vm-catalog__grid--tiles" : "vm-catalog__grid"}>
-          {cierre ? CATALOG_ARTICLES.map((a) => (
-            <CierreTile key={a.name} name={a.name} image={a.image} alt={a.alt} closes={a.closes} variant={cierre} />
-          )) : CATALOG_ARTICLES.map((article) => (
-            <div className="vm-catalog__item" key={article.name}>
-              <OfferCard
-                variant="negotiable"
-                name={article.name}
-                year={`Cierra ${article.closes}`}
-                imageSrc={article.image}
-                imageAlt={article.alt}
-                elevated
-                interactive={false}
-              />
-            </div>
+        <div className="vm-catalog__grid">
+          {CATALOG_ARTICLES.map((a) => (
+            <CierreTile key={a.name} name={a.name} image={a.image} alt={a.alt} at={now && closeAt(a, now)} now={now} />
           ))}
         </div>
       </section>
@@ -230,33 +225,9 @@ const VM_CSS = `
 .vm-proof strong { display: block; font-size: 15px; line-height: 20px; font-weight: 800; color: var(--v700); white-space: nowrap; }
 .vm-proof span { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
 
-/* Catálogo V2: agrupación por fecha y tarjetas OfferCard del catálogo Negociable. */
+/* Catálogo V2: un solo grid de CierreTile (sello de cierre sobre la foto), ordenado por el cierre más próximo. */
 .vm-catalog { padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
-.vm-catalog__grid { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.vm-catalog__item { display: flex; justify-content: center; min-width: 0; min-height: 232px; }
-/* OfferCard conserva su CSS Concorde. Solo el contenedor ajusta su escala al espacio disponible. */
-.vm-catalog__item > .pcard { zoom: clamp(1, calc((100cqw - 48px) / 680px), 1.25); }
-/* En Vendo Mis Cosas el catálogo demuestra artículos: se muestra solo el nombre.
-   El propio OfferCard conserva el truncado de Negociable cuando el nombre no cabe. */
-/* La línea bajo el nombre (slot de año de OfferCard) muestra el cierre de cada artículo. */
-.vm-catalog__grid--tiles { align-items: stretch; }
-.vm-variants { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 20px; padding: 6px; border-radius: 999px; background: #fff; border: 1px dashed #CDBDF5; }
-.vm-variants span { padding: 0 8px 0 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.vm-variants a { padding: 6px 12px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--v700); text-decoration: none; }
-.vm-variants a:hover { background: var(--lav); }
-.vm-variants a[aria-current] { color: #fff; background: var(--v700); }
-.vm-variants a:focus-visible { outline: 2px solid var(--v500); outline-offset: 2px; }
-/* Etiqueta de cierre: placa lila con reloj; «Cierra <día>» en violeta y la hora debajo en gris. */
-.vm-catalog .pcard__year { position: relative; margin-top: 8px; padding: 6px 8px 6px 28px; border-radius: 8px; background: var(--lav);
-  font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: pre-line; color: var(--muted); font-variant-numeric: tabular-nums; }
-.vm-catalog .pcard__year::first-line { font-weight: 700; color: var(--v700); }
-.vm-catalog .pcard__year::before { content: ""; position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; background: var(--v700);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
-/* Misma altura en todas: nombre en caja de 2 líneas + cierre en 2 líneas (día / hora). */
-.vm-catalog .pcard { height: auto; }
-.vm-catalog .pcard__body { height: auto; }
-.vm-catalog .pcard__name { min-height: 40px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vm-catalog__grid { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
 /* Tarjetas blancas del cuerpo (mismo lenguaje de Subascars: bloques blancos sobre el lienzo). */
 .vm-card { border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 12px 28px -24px rgba(59,23,130,0.35); padding: 24px; }
@@ -418,8 +389,6 @@ const VM_CSS = `
   .vm-proof li + li { border-left: 0; border-top: 1px solid #E4DCF8; }
   .vm-catalog { padding: 20px 16px; }
   .vm-catalog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .vm-catalog__item { min-height: 232px; }
-  .vm-catalog__item > .pcard { zoom: 1; }
   .vm-card { padding: 20px 16px; }
   .vm-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .vm-steps { gap: 16px; padding: 22px 16px 18px; }
@@ -463,6 +432,6 @@ const VM_CSS = `
 `;
 
 // Marco = LandingShell (el del Index: Header, Sidebar y drawer en celular).
-export default function VendoMisCosas({ cierre = null }: { cierre?: CierreVariant | null }): JSX.Element {
-  return <LandingShell body={(id) => <VendoBody id={id} cierre={cierre} />} />;
+export default function VendoMisCosas(): JSX.Element {
+  return <LandingShell body={(id) => <VendoBody id={id} />} />;
 }
