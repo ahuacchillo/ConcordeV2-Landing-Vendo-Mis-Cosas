@@ -33,6 +33,8 @@ export interface OfferCardProps {
    * En negotiable solo aparece el like.
    */
   price?: string;
+  /** Línea extra bajo el año (p. ej. «Inicia mié. 02 dic.\n1:00 p. m.»), texto gris; respeta saltos de línea. Solo size="full". */
+  detail?: string;
   /** URL imagen */
   imageSrc?: string;
   /** Alt text de imagen */
@@ -162,6 +164,16 @@ const OFFERCARD_STYLES = `
   text-transform: uppercase;
   color: #191c1c;
   margin: 0;
+}
+
+.pcard__detail {
+  font-family: var(--vmc-font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: pre-line;
+  color: #6b6878;
+  margin: 4px 0 0;
 }
 
 /* Price row â€” pprice + price text + like */
@@ -394,6 +406,7 @@ export default function OfferCard({
   price,
   imageSrc,
   imageAlt,
+  detail,
   badge,
   liked: controlledLiked,
   onLikeChange,
@@ -568,6 +581,7 @@ export default function OfferCard({
           <div className="pcard__meta">
             <h3 className="pcard__name">{name}</h3>
             <p className="pcard__year">{String(year)}</p>
+            {detail && <p className="pcard__detail">{detail}</p>}
           </div>
 
           {/* Price row â€” live / proxima / when price provided */}
