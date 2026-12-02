@@ -61,10 +61,10 @@ const noop = () => () => {};
 const getNow = () => (clientNow ??= new Date());
 const getServerNow = () => null;
 
-// Bloque de vendedor bajo el catálogo: mismo .vm-use de Vendo Mis Cosas 2 (dos accesos), adaptado a carros.
-// Las fotos son las de ese bloque (/public/vendo-mis-cosas); el segundo acceso lleva a la landing de producción de Vendo Mis Cosas.
+// Bajo el catálogo: mismo .vm-use de Vendo Mis Cosas 2, con accesos a OTROS productos de VMC (toda la página ya es «vende tu carro»).
+// Valoriza usa el texto aprobado de vmcsubastas.com/producto/valoriza (título, inicio de la bajada y botón); fotos de ese bloque (/public/vendo-mis-cosas).
 const USES = [
-  { id: "carro", img: "/vendo-mis-cosas/vende-carro.jpg", href: PUBLICAR, title: <>¿Pensabas vender<br />tu carro?</>, text: <>Publícalo en VMC y<br />recibe propuestas</>, cta: "Publicar", variant: "primary" as const },
+  { id: "valoriza", img: "/vendo-mis-cosas/vende-carro.jpg", href: `${VMC}/producto/valoriza`, title: <>¿Sabes cuánto vale<br />tu carro hoy?</>, text: <>Consulta gratis su<br />valor estimado</>, cta: "¡Valoriza ahora!", variant: "primary" as const },
   { id: "cosas", img: "/vendo-mis-cosas/publica.jpg", href: `${VMC}/producto/vendo-mis-cosas`, title: <>¿También quieres<br />vender tus cosas?</>, text: <>Publícalas en VMC y<br />recibe propuestas</>, cta: "Publicar", variant: "secondary" as const },
 ];
 
@@ -105,7 +105,7 @@ function SubasCarsBody({ id }: { id: "d" | "m" }): JSX.Element {
         <header className="sc-head">
           <div>
             <h2 id={`sc-cars-${id}`}>Carros publicados en SubasCars</h2>
-            <p>Publicados por sus dueños. Haz tu propuesta antes de que cierren.</p>
+            <p>Publicados por sus dueños. Reciben propuestas hasta su cierre.</p>
           </div>
           <a href={`${VMC}/subascars.html`}>Ver todos</a>
         </header>
