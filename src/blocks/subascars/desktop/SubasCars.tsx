@@ -3,7 +3,7 @@
 /**
  * Landing SubasCars, versión breve (02/12/2026). Reemplazo propuesto de vmcsubastas.com/landing-subascars.
  * Misma estructura y CSS que Vendo Mis Cosas 2 (VM_CSS, clases .vm-*): hero → franja de beneficios → carros publicados
- * → canal de WhatsApp → preguntas frecuentes → Centro de Ayuda. Solo se agrega .sc- para la cabecera del catálogo.
+ * → accesos de vendedor (.vm-use) → canal de WhatsApp → preguntas frecuentes → Centro de Ayuda. Solo se agrega .sc- para la cabecera del catálogo.
  * Tarjetas: CierreTile del catálogo de Vendo Mis Cosas (sello de cierre sobre la foto, LikeButton de Concorde) con la barra
  * cian de Negociable (como Vendo Mis Cosas) y, bajo el nombre, lo que producción muestra por carro: año y formato Negociable (sin precio).
  * Contenido de negocio tomado de la landing en producción (25 SubasCoins, 0% comisiones, FAQ); nada inventado.
@@ -61,6 +61,13 @@ const noop = () => () => {};
 const getNow = () => (clientNow ??= new Date());
 const getServerNow = () => null;
 
+// Bloque de vendedor bajo el catálogo: mismo .vm-use de Vendo Mis Cosas 2 (dos accesos), adaptado a carros.
+// Las fotos son las de ese bloque (/public/vendo-mis-cosas); el segundo acceso lleva a la landing de producción de Vendo Mis Cosas.
+const USES = [
+  { id: "carro", img: "/vendo-mis-cosas/vende-carro.jpg", href: PUBLICAR, title: <>¿Pensabas vender<br />tu carro?</>, text: <>Publícalo en VMC y<br />recibe propuestas</>, cta: "Publicar", variant: "primary" as const },
+  { id: "cosas", img: "/vendo-mis-cosas/publica.jpg", href: `${VMC}/producto/vendo-mis-cosas`, title: <>¿También quieres<br />vender tus cosas?</>, text: <>Publícalas en VMC y<br />recibe propuestas</>, cta: "Publicar", variant: "secondary" as const },
+];
+
 const FAQ: [string, string][] = [
   ["¿Cuánto cuesta publicar mi carro?", "Pagas una sola vez 25 SubasCoins. Tu publicación sigue activa hasta que vendas tu carro: sin cobros mensuales, sin renovaciones y sin comisiones. El 100% de la venta es tuyo."],
   ["¿Qué carros puedo publicar?", "Carros seminuevos de todas las marcas, modelos y años. Puedes publicar como particular o como empresa."],
@@ -109,6 +116,20 @@ function SubasCarsBody({ id }: { id: "d" | "m" }): JSX.Element {
             </CierreTile>
           ))}
         </div>
+      </section>
+
+      <section className="vm-use" aria-label="Vende en VMC">
+        <ul className="vm-use__opts">
+          {USES.map((u) => (
+            <li key={u.id}>
+              <div>
+                <img src={u.img} alt="" loading="lazy" />
+                <span><strong>{u.title}</strong>{u.text}</span>
+                <Button variant={u.variant} onClick={() => window.location.assign(u.href)}>{u.cta}</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="vm-whatsapp" aria-label="Canal oficial de WhatsApp">
