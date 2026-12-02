@@ -5,7 +5,7 @@
  * Misma estructura y CSS que Vendo Mis Cosas 2 (VM_CSS, clases .vm-*): hero → franja de beneficios → carros publicados
  * → canal de WhatsApp → preguntas frecuentes → Centro de Ayuda. Solo se agrega .sc- para la cabecera del catálogo.
  * Tarjetas: CierreTile del catálogo de Vendo Mis Cosas (sello de cierre sobre la foto, LikeButton de Concorde) con la barra
- * violeta→naranja de VMC y, bajo el nombre, lo que producción muestra por carro: año y formato Negociable (sin precio).
+ * cian de Negociable (como Vendo Mis Cosas) y, bajo el nombre, lo que producción muestra por carro: año y formato Negociable (sin precio).
  * Contenido de negocio tomado de la landing en producción (25 SubasCoins, 0% comisiones, FAQ); nada inventado.
  */
 import { useSyncExternalStore } from "react";
@@ -152,8 +152,7 @@ function SubasCarsBody({ id }: { id: "d" | "m" }): JSX.Element {
 }
 
 const SC_CSS = `
-/* Tarjeta de Vendo Mis Cosas con la paleta de SubasCars/VMC: barra violeta→naranja y año + Negociable bajo el nombre. */
-.sc .ct { --ct-bar: linear-gradient(90deg, #3B1782 0%, #8460E5 55%, #ED8936 100%); }
+/* Tarjeta de Vendo Mis Cosas tal cual (barra cian de Negociable); solo se agrega año + Negociable bajo el nombre. */
 .sc .ct-name { min-height: 0; -webkit-line-clamp: 1; }
 .sc-meta { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sc-neg { padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--v700); background: var(--lav); }
