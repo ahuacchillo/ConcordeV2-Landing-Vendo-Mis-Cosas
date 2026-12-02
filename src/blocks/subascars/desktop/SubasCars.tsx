@@ -4,17 +4,18 @@
  * Landing SubasCars, versión breve (02/12/2026). Reemplazo propuesto de vmcsubastas.com/landing-subascars.
  * Misma estructura y CSS que Vendo Mis Cosas 2 (VM_CSS, clases .vm-*): hero → franja de beneficios → carros publicados
  * → canal de WhatsApp → preguntas frecuentes → Centro de Ayuda. Solo se agrega .sc- para la cabecera del catálogo.
- * Tarjetas: OfertaTile variante B («Precio primero») de En vivo con el LikeButton de Concorde; en Negociable no hay precio,
- * así que la etiqueta dice «Negociable» y el cierre es el dato fuerte.
+ * Tarjetas: CierreTile del catálogo de Vendo Mis Cosas (sello de cierre sobre la foto, LikeButton de Concorde) con la barra
+ * violeta→naranja de VMC y, bajo el nombre, lo que producción muestra por carro: año y formato Negociable (sin precio).
  * Contenido de negocio tomado de la landing en producción (25 SubasCoins, 0% comisiones, FAQ); nada inventado.
  */
+import { useSyncExternalStore } from "react";
 import type { JSX } from "react";
 
 import Button from "@/src/components/Button";
 import GlassButton, { GLASS_CSS } from "@/src/components/GlassButton";
 import { Vidrio, type Sec } from "@/src/components/Vidrio";
 import LandingShell from "@/src/blocks/landing-shell/desktop/LandingShell";
-import OfertaTile, { type Oferta } from "@/src/blocks/lista-en-vivo/desktop/OfertaTile";
+import CierreTile from "@/src/blocks/vendo-mis-cosas-2/desktop/CierreTile";
 import { VM_CSS } from "@/src/blocks/vendo-mis-cosas-2/desktop/VendoMisCosas2";
 export { SUBASCARS_WIDTH, SUBASCARS_HEIGHT, SUBASCARS_MOBILE_WIDTH, SUBASCARS_MOBILE_HEIGHT } from "./dimensions";
 
@@ -47,7 +48,18 @@ const CARS: [number, string, string, string][] = [
   [63805, "Volkswagen Gol", "2016", "mar. 08 dic."],
   [63949, "Jeep Renegade", "2023", "mar. 08 dic."],
 ];
-const OFFERS: Oferta[] = CARS.map(([id, name, year, day]) => ({ id, name, year, img: `/subascars/${id}.jpg`, starts: `${day}\n8:00 p. m.` }));
+const MONTHS: Record<string, number> = { dic: 11 };
+// «jue. 03 dic.» → 03/12/2026 8:00 p. m. ponytail: solo diciembre 2026 (la instantánea); con API, usar la fecha de cierre real.
+const OFFERS = CARS.map(([id, name, year, day]) => {
+  const [, dd, mm] = day.replace(/\./g, "").split(" ");
+  return { id, name, year, img: `/subascars/${id}.jpg`, at: new Date(2026, MONTHS[mm], Number(dd), 20, 0) };
+});
+
+// «Ahora» del navegador, fijo por carga (null en el servidor: evita desajustes de hidratación), como en Vendo Mis Cosas 2.
+let clientNow: Date | null = null;
+const noop = () => () => {};
+const getNow = () => (clientNow ??= new Date());
+const getServerNow = () => null;
 
 const FAQ: [string, string][] = [
   ["¿Cuánto cuesta publicar mi carro?", "Pagas una sola vez 25 SubasCoins. Tu publicación sigue activa hasta que vendas tu carro: sin cobros mensuales, sin renovaciones y sin comisiones. El 100% de la venta es tuyo."],
@@ -59,6 +71,7 @@ const FAQ: [string, string][] = [
 
 function SubasCarsBody({ id }: { id: "d" | "m" }): JSX.Element {
   const publicar = () => window.location.assign(PUBLICAR);
+  const now = useSyncExternalStore(noop, getNow, getServerNow);
   return (
     <div className="vm sc">
       <section className="vm-hero" aria-label="SubasCars">
@@ -90,7 +103,11 @@ function SubasCarsBody({ id }: { id: "d" | "m" }): JSX.Element {
           <a href={`${VMC}/subascars.html`}>Ver todos</a>
         </header>
         <div className="vm-catalog__grid">
-          {OFFERS.map((o) => <OfertaTile key={o.id} o={o} variant="b" verb="Cierra" />)}
+          {OFFERS.map((o) => (
+            <CierreTile key={o.id} name={o.name} image={o.img} alt={`${o.name} ${o.year}`} at={now && o.at} now={now} href={`${VMC}/oferta/${o.id}`}>
+              <p className="sc-meta"><span>{o.year}</span><span className="sc-neg">Negociable</span></p>
+            </CierreTile>
+          ))}
         </div>
       </section>
 
@@ -135,6 +152,11 @@ function SubasCarsBody({ id }: { id: "d" | "m" }): JSX.Element {
 }
 
 const SC_CSS = `
+/* Tarjeta de Vendo Mis Cosas con la paleta de SubasCars/VMC: barra violeta→naranja y año + Negociable bajo el nombre. */
+.sc .ct { --ct-bar: linear-gradient(90deg, #3B1782 0%, #8460E5 55%, #ED8936 100%); }
+.sc .ct-name { min-height: 0; -webkit-line-clamp: 1; }
+.sc-meta { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sc-neg { padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 700; color: var(--v700); background: var(--lav); }
 .sc-catalog { display: grid; gap: 20px; }
 .sc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .sc-head h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; color: var(--v700); }
@@ -150,7 +172,6 @@ const SC_CSS = `
 @media (max-width: 1023px) {
   .sc-head { flex-direction: column; align-items: flex-start; gap: 12px; }
   .sc-head h2 { font-size: 20px; line-height: 26px; }
-  .sc .ot-deal { font-size: 17px; line-height: 22px; }
   /* Celular: 6 carros bastan para decidir; el resto está en «Ver todos». */
   .sc .vm-catalog__grid > :nth-child(n+7) { display: none; }
 }

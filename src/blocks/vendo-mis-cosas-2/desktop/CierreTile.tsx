@@ -4,8 +4,9 @@
  * CierreTile — tarjeta del catálogo de Vendo Mis Cosas (variante «Sello», elegida por Julio el 01/12/2026).
  * El cierre va como sello con reloj sobre la foto: «Cierra hoy 9:00pm» si cierra hoy, si no «Cierra 01/12».
  * Propia del bloque: OfferCard no cambia. Barra turquesa de Negociable.
+ * SubasCars la reutiliza con `href` (toda la tarjeta enlaza a la oferta), `children` (datos bajo el nombre) y la barra en --ct-bar.
  */
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import LikeButton from "@/src/components/LikeButton";
 
@@ -19,9 +20,12 @@ export function cierreLabel(at: Date, now: Date): string {
 }
 
 /** `at`/`now` son null en el servidor: el sello se reserva sin texto hasta conocer la fecha del navegador. */
-export default function CierreTile({ name, image, alt, at, now }: { name: string; image: string; alt: string; at: Date | null; now: Date | null }): JSX.Element {
+export default function CierreTile({ name, image, alt, at, now, href, children }: {
+  name: string; image: string; alt: string; at: Date | null; now: Date | null; href?: string; children?: ReactNode;
+}): JSX.Element {
   return (
     <article className="ct">
+      {href ? <a className="ct-hit" href={href} aria-label={`Ver detalle de ${alt}`} /> : null}
       <div className="ct-photo">
         <img src={image} alt={alt} loading="lazy" />
         <span className="ct-seal" aria-hidden={!at}>
@@ -32,7 +36,7 @@ export default function CierreTile({ name, image, alt, at, now }: { name: string
         </span>
         <span className="ct-fav"><LikeButton size="md" aria-label={`Guardar ${name}`} /></span>
       </div>
-      <div className="ct-body"><h3 className="ct-name">{name}</h3></div>
+      <div className="ct-body"><h3 className="ct-name">{name}</h3>{children}</div>
       <style href="vm-cierre-tile" precedence="default">{CT_CSS}</style>
     </article>
   );
@@ -46,7 +50,10 @@ const CT_CSS = `
   border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(46,15,112,0.04);
   transition: box-shadow 240ms var(--ease), transform 240ms var(--ease); }
 /* Barra Negociable (turquesa), más fina que en OfferCard. */
-.ct::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #00edee 0%, #00d2d3 50%, #009597 100%); }
+.ct::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--ct-bar, linear-gradient(90deg, #00edee 0%, #00d2d3 50%, #009597 100%)); }
+.ct-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.ct-hit:focus-visible { outline: none; }
+.ct:has(.ct-hit:focus-visible) { outline: 2px solid var(--v500); outline-offset: 3px; }
 .ct:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(46,15,112,0.45); }
 
 .ct-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #F4F2F8; }
