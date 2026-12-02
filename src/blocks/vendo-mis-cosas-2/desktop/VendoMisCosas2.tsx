@@ -183,7 +183,8 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
   );
 }
 
-const VM_CSS = `
+// Exportado: SubasCars (src/blocks/subascars) reutiliza la misma anatomía (.vm-*).
+export const VM_CSS = `
 .vm { --ink: #191C1C; --muted: #6B6878; --v900: #1C0B4F; --v800: #2E0F70; --v700: #3B1782; --v500: #8460E5; --lav: #F5F0FF; --line: #ECE6FB; --peach: var(--vmc-color-orange-600, #ED8936); --orange: var(--vmc-color-orange-600, #ED8936);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   /* Container query: el layout responde al ancho real de la columna (948 con sidebar cerrado, 798 abierto), no a la ventana. */

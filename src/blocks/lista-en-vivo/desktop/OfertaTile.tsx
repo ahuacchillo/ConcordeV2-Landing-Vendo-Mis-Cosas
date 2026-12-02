@@ -16,7 +16,8 @@ import { Vidrio } from "@/src/components/Vidrio";
 
 export type TileVariant = "a" | "b" | "c";
 
-export type Oferta = { id: number; name: string; year: string; price: string; img: string; starts: string };
+// price opcional: las publicaciones Negociable (SubasCars) no muestran precio; verb cambia «Inicia» por «Cierra».
+export type Oferta = { id: number; name: string; year: string; price?: string; img: string; starts: string };
 
 // Favorito: LikeButton de Concorde (md, 32 px), el mismo de OfferCard.
 function Heart({ label }: { label: string }): JSX.Element {
@@ -29,7 +30,7 @@ function Price({ value }: { value: string }): JSX.Element {
   return <span className="ot-price"><small>US$</small>{amount}</span>;
 }
 
-export default function OfertaTile({ o, variant }: { o: Oferta; variant: TileVariant }): JSX.Element {
+export default function OfertaTile({ o, variant, verb = "Inicia" }: { o: Oferta; variant: TileVariant; verb?: "Inicia" | "Cierra" }): JSX.Element {
   const [day, time] = o.starts.split("\n");
   const [wd, dd, mm] = day.replace(/\./g, "").split(" ");
   const label = `${o.name}${o.year ? ` ${o.year}` : ""}`;
@@ -45,22 +46,26 @@ export default function OfertaTile({ o, variant }: { o: Oferta; variant: TileVar
       <div className="ot-body">
         {variant === "c" ? (
           <div className="ot-head">
-            <span className="ot-cal" aria-label={`Inicia ${day}, ${time}`}><small>{wd}</small><b>{dd}</b><small>{mm}</small></span>
+            <span className="ot-cal" aria-label={`${verb} ${day}, ${time}`}><small>{wd}</small><b>{dd}</b><small>{mm}</small></span>
             <div>
               <div className="ot-title"><h3 className="ot-name">{o.name}</h3><p className="ot-year">{o.year || " "}</p></div>
-              <p className="ot-when" aria-hidden>Inicia {time}</p>
+              <p className="ot-when" aria-hidden>{verb} {time}</p>
             </div>
           </div>
         ) : (
           <>
-            {variant === "b" ? <p className="ot-chip"><Vidrio s="fecha" size={20} /><span>Inicia {day}<br />{time}</span></p> : null}
+            {variant === "b" ? (o.price
+              ? <p className="ot-chip"><Vidrio s="fecha" size={20} /><span>{verb} {day}<br />{time}</span></p>
+              : <p className="ot-chip"><Vidrio s="negociaciones" size={20} /><span>Negociable</span></p>) : null}
             <div className="ot-title"><h3 className="ot-name">{o.name}</h3><p className="ot-year">{o.year || " "}</p></div>
-            {variant === "a" ? <p className="ot-when">Inicia {day}<br />{time}</p> : null}
+            {variant === "a" ? <p className="ot-when">{verb} {day}<br />{time}</p> : null}
           </>
         )}
         <div className="ot-foot">
-          {variant === "b" ? <Vidrio s="precio" size={28} /> : null}
-          <div className="ot-pricebox"><span className="ot-plabel">Precio base</span><Price value={o.price} /></div>
+          {variant === "b" ? <Vidrio s={o.price ? "precio" : "fecha"} size={28} /> : null}
+          {/* Sin precio (Negociable): el cierre pasa a ser el dato fuerte del pie. */}
+          {o.price ? <div className="ot-pricebox"><span className="ot-plabel">Precio base</span><Price value={o.price} /></div>
+            : <div className="ot-pricebox"><span className="ot-plabel">{verb} {time}</span><span className="ot-deal">{day}</span></div>}
           {variant === "c" ? <Heart label={label} /> : null}
         </div>
         {variant === "a" ? <span className="ot-cta" aria-hidden>Ver oferta</span> : null}
@@ -120,6 +125,7 @@ const OT_CSS = `
   font-size: 11px; line-height: 14px; font-weight: 700; color: var(--v700); background: #FFF4EA; }
 .ot-chip .vd { flex: none; }
 .ot--b .ot-price { font-size: 24px; line-height: 28px; }
+.ot-deal { font-size: 20px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; color: var(--v700); white-space: nowrap; }
 
 /* c · Agenda: ficha de calendario con el día; la hora bajo el nombre. */
 .ot-head { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: start; }
