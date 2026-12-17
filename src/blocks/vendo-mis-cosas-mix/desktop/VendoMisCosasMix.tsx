@@ -34,13 +34,13 @@ const STEPS: { icon: Sec; label: string }[] = [
 ];
 
 // «Lo que debes saber» y video: textos y archivos de Vendo mi Carro en producción.
-const KNOW = ["Registras tu publicación en minutos", "Sin llamadas molestas ni regateos", "Aceptas, contrapropones o rechazas. ¡Tú tienes el control absoluto!"];
+const KNOW = ["Registras tu publicación en minutos", "Negocias por propuestas, con reglas claras: 24 horas para responder cada una", "Aceptas, contrapropones o rechazas. ¡Tú tienes el control absoluto!"];
 const VIDEO = "https://cdn.vmcsubastas.com/front/assets/videos/vende-spot-v7.mp4";
 const VIDEO_POSTER = "https://cdn.vmcsubastas.com/front/images/landing-subascars/video-portada.jpg";
 const COIN = "https://cdn.vmcsubastas.com/services/assets/landing-subascars/coin-token.svg";
 
 const PERKS: { icon: Sec; title: string; text: string }[] = [
-  { icon: "articulos", title: "Tus artículos", text: "Tecnología, hogar y más" },
+  { icon: "articulos", title: "Tus artículos", text: "Tecnología y electrodomésticos" },
   { icon: "precio", title: "Tu expectativa", text: "Tú defines desde dónde negociar" },
   { icon: "negociaciones", title: "Recibe propuestas", text: "Aceptas, contrapropones o rechazas" },
 ];
@@ -84,8 +84,8 @@ const USES = [
 
 const FAQ: [string, string][] = [
   ["¿Qué es Vendo Mis Cosas?", "Es el espacio de VMC donde puedes publicar lo que quieres vender y recibir propuestas. También puedes explorar el catálogo y hacer propuestas por los artículos que te interesen."],
-  ["¿Qué puedo vender?", "Puedes publicar artículos de tecnología, electrodomésticos, muebles, herramientas, instrumentos musicales y más."],
-  ["¿Cómo publico un artículo?", "Haz clic en «¡Publica ahora!» en el banner principal de esta página. Sube las fotos, agrega un título y una descripción, elige la categoría e indica tu expectativa de venta. Luego envía tu publicación a revisión. La revisión toma hasta 1 día hábil. Una vez aprobada, tu publicación aparecerá en el catálogo y podrás recibir propuestas."],
+  ["¿Qué puedo vender?", "Tecnología, electrodomésticos y línea blanca: laptops, celulares, televisores, refrigeradoras, lavadoras y más. Si es un celular, su IMEI debe estar en regla."],
+  ["¿Cómo publico un artículo?", "Haz clic en «¡Publica ahora!» en el banner principal de esta página. Sube las fotos, agrega un título y una descripción, elige la categoría e indica tu expectativa de venta. Luego envía tu publicación a revisión. Una vez aprobada, tu publicación aparecerá en el catálogo y podrás recibir propuestas."],
   ["¿Cuánto cuesta publicar un artículo?", "Publicar un artículo cuesta 10 SubasCoins. Es un solo pago hasta que lo vendas."],
   ["¿Quién decide la expectativa de venta?", "Tú eliges tu expectativa de venta. Si recibes una propuesta, puedes aceptarla, hacer una contrapropuesta o rechazarla."],
   ["¿Dónde veo mis publicaciones?", "Entra a Mi Garaje y abre «Mis publicaciones». Ahí puedes revisar el estado de cada artículo."],

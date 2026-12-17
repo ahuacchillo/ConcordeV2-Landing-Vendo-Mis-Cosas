@@ -31,8 +31,8 @@ const IMG = "/correos/campana-valoriza";
 const STEPS: { img: string; alt: string; title: string; text: string; tag: string }[] = [
   { img: "formulario.png", alt: "Formulario de valorización con marca, año, kilómetros, modelo y versión", title: "Cuéntanos de tu auto", tag: "Toma alrededor de 1 minuto",
     text: "Marca, año, kilómetros, modelo y versión. ¿Quieres más precisión? Responde hasta 12 detalles más." },
-  { img: "resultado.png", alt: "Resultado de la valorización con su proyección y los botones Guardar y Publicar", title: "Mira cuánto vale hoy", tag: "Valor de mercado con fecha",
-    text: "Tu valor de mercado con fecha y cómo cambiará en los próximos 12 meses." },
+  { img: "resultado.png", alt: "Resultado de la valorización con su proyección y los botones Guardar y Publicar", title: "Mira cuánto vale hoy", tag: "Rango referencial con fecha",
+    text: "Tu valorización referencial en US$, con fecha, y su proyección a 12 meses." },
   { img: "mi-garaje.png", alt: "Mi Garaje con los accesos Publica tu vehículo y Valoriza tu vehículo", title: "Guárdalo en Mi Garaje", tag: "Queda guardado con su fecha",
     text: "Queda guardado con su fecha para que lo revises cuando quieras." },
   { img: "propuestas.png", alt: "Propuestas activas de compradores en Mi Garaje", title: "Publica cuando quieras", tag: "Tú eliges qué propuesta aceptar",
@@ -49,12 +49,12 @@ const PERKS: { icon: Sec; title: string; text: string }[] = [
 const FORMULA: { icon: Sec; op?: string; title: string; text: string }[] = [
   { icon: "precio", title: "Precio de lista", text: "Partimos de lo que costaba tu versión cuando era nueva." },
   { icon: "km", op: "−", title: "Tiempo y kilómetros", text: "Restamos lo que pierde con los años, la temporada y el recorrido." },
-  { icon: "verificado", op: "±", title: "Tus respuestas", text: "Ajustamos según su estado, historial y equipamiento." },
-  { icon: "valorizaciones", op: "=", title: "Valor de mercado de hoy", text: "Con fecha. Es una referencia, no una oferta de compra." },
+  { icon: "verificado", op: "±", title: "Tus respuestas", text: "Si nos cuentas su estado, historial y equipamiento, entran al cálculo." },
+  { icon: "valorizaciones", op: "=", title: "Tu valorización de hoy", text: "Un rango en US$, con fecha. Es una referencia, no una oferta de compra." },
 ];
 
 const FAQ: [string, string][] = [
-  ["¿Qué es AVT?", "Es el valorizador de vehículos de VMC. Calcula el valor de mercado de tu auto con datos reales del mercado peruano."],
+  ["¿Qué es AVT?", "Es el valorizador de vehículos de VMC. Te da la valorización referencial de tu auto: un rango en US$, con fecha, calculado con información de mercado."],
   ["¿Cuánto cuesta valorizar?", "Es gratis."],
   ["¿Cuánto demora?", "Alrededor de un minuto para tu valor base. Los detalles adicionales son opcionales."],
   ["¿Tengo que responder todos los detalles?", "No. Puedes saltarlos. Cada detalle que respondes (mecánica, estado, historial, equipamiento) afina la precisión."],
@@ -105,7 +105,7 @@ function ValorizaBody({ id }: { id: "d" | "m" }): JSX.Element {
         <div className="vz-hero__card">
           <p>Tu valorización incluye</p>
           <ul>
-            <li><Vidrio s="valorizaciones" size={26} /><span>Valor de mercado<small>Con fecha de hoy</small></span></li>
+            <li><Vidrio s="valorizaciones" size={26} /><span>Valorización referencial<small>Rango en US$, con fecha</small></span></li>
             <li><Vidrio s="crecimiento" size={26} /><span>Proyección<small>A 12 meses</small></span></li>
             <li><Vidrio s="auto" size={26} /><span>Vehículos similares<small>En el mercado</small></span></li>
           </ul>
@@ -161,7 +161,7 @@ function ValorizaBody({ id }: { id: "d" | "m" }): JSX.Element {
       <section className="vz-know" aria-label="Cómo calcula AVT">
         <header className="vz-h2">
           <h2>Así calcula AVT <em>el valor de tu auto</em></h2>
-          <p>Con datos reales del mercado peruano. Sin cajas negras.</p>
+          <p>Con información de mercado y la fecha del cálculo. Sin cajas negras.</p>
         </header>
         <ol className="vz-formula">
           {FORMULA.map((f) => (
@@ -189,7 +189,7 @@ function ValorizaBody({ id }: { id: "d" | "m" }): JSX.Element {
           <article className="vz-tile vz-tile--ab">
             <div className="vz-ab__intro">
               <h3>Mismo modelo y año. <span>Distinto valor.</span></h3>
-              <p>El recorrido, los choques y el mantenimiento cambian el precio. AVT los toma en cuenta.</p>
+              <p>El recorrido, los choques y el mantenimiento mueven el precio. Cuéntaselos a AVT y tu valorización los refleja.</p>
               <img src={`${IMG}/yaris.jpg`} alt="Auto hatchback blanco: el mismo modelo y año para los dos casos" loading="lazy" />
             </div>
             <table className="vz-ab">

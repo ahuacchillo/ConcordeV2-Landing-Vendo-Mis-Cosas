@@ -34,7 +34,7 @@ const STEPS: { icon: Sec; label: string }[] = [
   { icon: "vender", label: "Tú vendes" },
 ];
 
-const KNOW = ["Registras tu publicación en minutos", "Sin llamadas molestas ni regateos", "Aceptas, contrapropones o rechazas. ¡Tú tienes el control absoluto!"];
+const KNOW = ["Registras tu publicación en minutos", "Negocias por propuestas, con reglas claras: 24 horas para responder cada una", "Aceptas, contrapropones o rechazas. ¡Tú tienes el control absoluto!"];
 
 
 const USES = [
@@ -79,7 +79,7 @@ function Body({ id }: { id: "d" | "m" }): JSX.Element {
 
       {/* ── Pago único + video: bloque central de producción, sin el segundo titular. ── */}
       <section className="vm-card vm-center" aria-label="Cuánto cuesta publicar">
-        <p className="vm-pill"><span>Sin Comisiones · Sin Intermediarios</span></p>
+        <p className="vm-pill"><span>Sin comisiones · Negocias directo</span></p>
         <h2 className="vm-title">Un solo pago, <span>hasta que lo vendas</span></h2>
         <p className="vm-lead">Dile adiós a los pagos mensuales de publicación o comisiones por venta. Mantén tu seminuevo publicado el tiempo necesario hasta que lo vendas y <b>quédate con el 100% de tu dinero</b></p>
         <dl className="vc-coins">

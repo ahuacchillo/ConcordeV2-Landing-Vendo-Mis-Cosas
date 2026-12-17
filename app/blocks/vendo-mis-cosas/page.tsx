@@ -33,7 +33,7 @@ export default function VendoMisCosasBlockPage(): JSX.Element {
   return (
     <div style={{ minHeight: "100vh", background: "#ffffff", color: "var(--ui-ink)" }}>
       <Header active="blocks" />
-      <LandingViewer id="vendo-mis-cosas" description="Landing de Vendo Mis Cosas: publicar artículos (tecnología, hogar, herramientas) en VMC."
+      <LandingViewer id="vendo-mis-cosas" description="Landing de Vendo Mis Cosas: publicar artículos (tecnología, electrodomésticos y línea blanca) en VMC."
         src="/blocks/vendo-mis-cosas/embed" width={VENDO_MIS_COSAS_WIDTH} height={VENDO_MIS_COSAS_HEIGHT}
         mobileWidth={VENDO_MIS_COSAS_MOBILE_WIDTH} mobileHeight={VENDO_MIS_COSAS_MOBILE_HEIGHT} files={FILES} />
       <RequiredComponents items={REQUIRED} />

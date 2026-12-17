@@ -35,7 +35,7 @@ const STEPS: { icon: Sec; label: string }[] = [
 ];
 
 const PERKS: { icon: Sec; title: string; text: string }[] = [
-  { icon: "articulos", title: "Artículos", text: "Tecnología, hogar y más" },
+  { icon: "articulos", title: "Artículos", text: "Tecnología y electrodomésticos" },
   { icon: "publicaciones", title: "Tu expectativa", text: "Tú defines desde dónde negociar" },
   { icon: "texto", title: "Publicación clara", text: "Fotos, detalles y categoría" },
 ];
@@ -48,24 +48,24 @@ const USES = [
 ];
 
 // Lo que se ve en el banner gráfico (departamentos del prototipo v4, taxonomía demostrativa).
-const SURTIDO = ["Tecnología", "Electrodomésticos", "Hogar y muebles", "Herramientas", "Instrumentos musicales"];
+const SURTIDO = ["Tecnología", "Electrodomésticos", "Línea blanca"];
 
 // «Lo que debes saber»: lo que pide el formulario (prototipo v4), en lenguaje llano.
 const KNOW = [
   "¿Hay una tele, laptop o consola que ya cumplió su función contigo? Publicarla puede abrir una opción de venta.",
   "¿Necesitas dinero para otra compra, un plan o una decisión personal? Empieza revisando ese artículo que ya tienes.",
-  "¿Ese mueble ocupa un espacio que hoy quieres usar de otra manera? Muéstralo en VMC y abre una nueva conversación.",
-  "¿Terminaste un proyecto y guardaste las herramientas? Define tu expectativa de venta y decide si quieres negociar.",
+  "¿Esa refrigeradora o lavadora ocupa un espacio que hoy quieres usar de otra manera? Muéstrala en VMC y abre una nueva conversación.",
+  "¿Cambiaste de celular y el anterior quedó en un cajón? Define tu expectativa de venta y decide si quieres negociar.",
 ];
 
 const FAQ: [string, string][] = [
   ["¿Qué es Vendo Mis Cosas?", "Es la forma de publicar artículos en VMC, definir una expectativa de venta y recibir propuestas tras la aprobación."],
-  ["¿Qué puedo vender?", "Tecnología, electrodomésticos, muebles, herramientas, instrumentos musicales y más."],
+  ["¿Qué puedo vender?", "Tecnología, electrodomésticos y línea blanca: laptops, celulares, televisores, refrigeradoras, lavadoras y más. Si es un celular, su IMEI debe estar en regla."],
   ["¿Cómo publico un artículo?", "Preparas fotos, título, descripción, categoría y expectativa de venta. Luego lo envías a revisión."],
-  // Costo dado por Julio (26/11): 10 SubasCoins, un solo pago. Pendiente reflejarlo en T&C / Centro de Ayuda.
+  // Costo: 10 SubasCoins, un solo pago (T&C IV.11.4.b.i, Fee por publicación).
   ["¿Cuánto cuesta publicar?", "Publicar un artículo cuesta 10 SubasCoins. Es un solo pago hasta que lo vendas."],
   ["¿Quién define la expectativa de venta?", "Tú. También decides si negocias las propuestas que recibas."],
-  ["¿Cómo se coordina la entrega?", "Entre las partes, durante la negociación que acuerden."],
+  ["¿Cómo se coordina la entrega?", "Cuando llegan a un acuerdo, VMC habilita SubasChat para que coordinen directamente. El pago es contra entrega, después de comprobar que el artículo funciona."],
   ["¿Y si quiero vender mi carro?", "Los carros tienen su propio recorrido: primero lo valorizas y luego lo publicas."],
   ["¿Dónde veo mis publicaciones?", "En Mi Garaje, en Mis publicaciones."],
 ];
@@ -135,7 +135,7 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
         {/* ── Lo que debes saber: el bloque equivalente de Valoriza combina la guía con un video. ── */}
         <p className="vm-pill"><span>Lo nuevo de VMC</span></p>
         <h2 className="vm-title">Eso que ya dejaste de usar podría ser justo lo que alguien quiere encontrar</h2>
-        <p className="vm-lead">La tele, laptop, mesa o herramienta que tienes guardada puede convertirse en una gran opción de venta</p>
+        <p className="vm-lead">La tele, laptop, consola o refrigeradora que tienes guardada puede convertirse en una gran opción de venta</p>
         <div className="vm-know">
           <article className="vm-know__card">
             <header><small>¿Qué esperas para</small>publicar en VMC?</header>
@@ -156,7 +156,7 @@ function VendoBody({ id }: { id: "d" | "m" }): JSX.Element {
 
         {/* ── Ventaja + siguiente paso: misma secuencia de la sección de resultados de Valoriza. ── */}
         <p className="vm-pill"><span>¿Qué puedes vender?</span></p>
-        <h2 className="vm-title vm-categories-title">Tecnología, hogar, herramientas y más<br /><span>Elige, publica y recibe propuestas</span></h2>
+        <h2 className="vm-title vm-categories-title">Tecnología, electrodomésticos y línea blanca<br /><span>Elige, publica y recibe propuestas</span></h2>
         <section className="vm-use" aria-label="Vende en VMC">
           {/* Banner gráfico, sin botón (Julio 26/11): responde al título de arriba mostrando todo lo que se puede publicar.
               Imagen de campaña de Fernando (obligatoria). Los accesos van en las dos tarjetas de abajo. */}
