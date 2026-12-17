@@ -217,6 +217,17 @@ const VC_CSS = `
     .vc-coins div:last-of-type { animation-range: entry 50% cover 40%; }
   }
 }
+
+/* Toda la landing habla igual: cada bloque aparece y sube 12px al entrar en pantalla (scroll-driven, sin JS);
+   el hero y la franja entran al cargar. Sin soporte o con movimiento reducido: todo estático. */
+@keyframes vm-soft { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .vm-hero__copy { animation: vm-soft 640ms var(--ease) 80ms both; }
+  .vm-proof:not(.vc-steps) { animation: vm-soft 640ms var(--ease) 200ms both; }
+  @supports (animation-timeline: view()) {
+    .vm > section:not(.vm-hero):not(.vm-steps) { animation: vm-soft linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+  }
+}
 `;
 
 export default function VendoMiCarroMix(): JSX.Element {

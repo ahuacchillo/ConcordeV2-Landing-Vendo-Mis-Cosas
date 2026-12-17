@@ -295,6 +295,17 @@ const VM_CSS = `
   }
 }
 
+/* Toda la landing habla igual: cada bloque aparece y sube 12px al entrar en pantalla (scroll-driven, sin JS);
+   el hero y la franja entran al cargar. Sin soporte o con movimiento reducido: todo estático. */
+@keyframes vm-soft { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .vm-hero__copy { animation: vm-soft 640ms var(--ease) 80ms both; }
+  .vm-proof:not(.vc-steps) { animation: vm-soft 640ms var(--ease) 200ms both; }
+  @supports (animation-timeline: view()) {
+    .vm > section:not(.vm-hero):not(.vm-steps) { animation: vm-soft linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+  }
+}
+
 /* Bloques centrados: píldora, titular, bajada, cifras. */
 .vm-center { display: grid; justify-items: center; text-align: center; gap: 16px; padding: 68px 32px 56px; border: 1px solid var(--line); border-radius: 20px; box-shadow: none; background: #fff; }
 .vm-pill { margin: 0; padding: 5px 16px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 700; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(100deg, #F2A25C 0%, #DE858C 42%, #8C70E3 100%) border-box; }
