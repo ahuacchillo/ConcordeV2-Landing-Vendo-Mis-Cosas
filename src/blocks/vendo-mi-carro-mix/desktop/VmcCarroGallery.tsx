@@ -4,23 +4,26 @@
  * Bloque «Vendo Mi Carro» del home de vmcsubastas.com (section.offer-gallery, 17/12/2026): cabecera con logo, «N ofertas» y
  * «Ver todo el lote»; destacado grande a la izquierda y listado de 2 columnas a la derecha. Marcado y CSS copiados del home en vivo
  * (reglas calculadas en headless; mismo bloque que VmcCosasGallery de vmc-index-lab). Fotos en /public/vendo-mi-carro.
- * Único cambio: sin la píldora «Recibe propuestas» (Julio, 17/12: ya no existe).
+ * Cambios sobre producción: sin la píldora «Recibe propuestas» (Julio, 17/12: ya no existe) y, en su lugar, el badge «Ganá Ya»
+ * (dueño, 17/12): junto a Destacado en el destacado y arriba del título en el listado. Las ofertas sin Ganá Ya quedan sin píldora.
  */
 import { useState, useSyncExternalStore } from "react";
 import type { JSX } from "react";
+import GanaYaBadge, { GANAYA_BADGE_CSS } from "@/src/components/GanaYaBadge";
 
 const VMC = "https://www.vmcsubastas.com";
 
 // Las 7 ofertas que muestra el home (de 10 en el lote), en su orden. Cierre real de cada /oferta/{id}.
 // ponytail: instantánea fija del 17/12/2026; con API, leer el lote y sus cierres.
+// ponytail: qué ofertas tienen Ganá Ya es de muestra (5 de 7, como en vmc-index-lab) para ver las dos variantes; luego vendrá del API.
 const OFFERS = [
-  { id: 63794, name: "Hyundai Tucson", year: "2018", gear: "Automática", fuel: "Gasolina", city: "Lima", at: "2026-12-18T20:00", photos: 7 },
-  { id: 64039, name: "Cupra Formentor", year: "2023", gear: "Automática", fuel: "Gasolina", city: "Arequipa", at: "2026-12-19T20:00" },
-  { id: 63783, name: "Honda Hr-V", year: "2016", gear: "Automática", fuel: "Dual GNV", city: "Lima", at: "2026-12-25T20:00" },
-  { id: 64121, name: "Audi A7", year: "2013", gear: "Automática", fuel: "Gasolina", city: "Lima", at: "2026-12-29T17:21" },
-  { id: 63949, name: "Jeep Renegade", year: "2023", gear: "Mecánico", fuel: "Gasolina", city: "Lima", at: "2026-12-29T20:11" },
-  { id: 64123, name: "Chevrolet Captiva", year: "2024", gear: "Mecánico", fuel: "Gasolina", city: "Lima", at: "2026-12-30T11:50" },
-  { id: 64125, name: "Dodge Journey", year: "2017", gear: "Automática", fuel: "Gasolina", city: "Lima", at: "2026-12-30T11:50" },
+  { id: 63794, name: "Hyundai Tucson", year: "2018", gear: "Automática", fuel: "Gasolina", city: "Lima", at: "2026-12-18T20:00", photos: 7, ganaya: true },
+  { id: 64039, name: "Cupra Formentor", year: "2023", gear: "Automática", fuel: "Gasolina", city: "Arequipa", at: "2026-12-19T20:00", ganaya: true },
+  { id: 63783, name: "Honda Hr-V", year: "2016", gear: "Automática", fuel: "Dual GNV", city: "Lima", at: "2026-12-25T20:00", ganaya: true },
+  { id: 64121, name: "Audi A7", year: "2013", gear: "Automática", fuel: "Gasolina", city: "Lima", at: "2026-12-29T17:21", ganaya: false },
+  { id: 63949, name: "Jeep Renegade", year: "2023", gear: "Mecánico", fuel: "Gasolina", city: "Lima", at: "2026-12-29T20:11", ganaya: true },
+  { id: 64123, name: "Chevrolet Captiva", year: "2024", gear: "Mecánico", fuel: "Gasolina", city: "Lima", at: "2026-12-30T11:50", ganaya: false },
+  { id: 64125, name: "Dodge Journey", year: "2017", gear: "Automática", fuel: "Gasolina", city: "Lima", at: "2026-12-30T11:50", ganaya: true },
 ];
 const TOTAL = 10; // «10 ofertas» del lote en producción
 
@@ -78,7 +81,7 @@ export default function VmcCarroGallery(): JSX.Element {
           <a className="offer-featured__hit" aria-label={`Ver detalle de ${top.name} ${top.year}`} href={`${VMC}/oferta/${top.id}`} />
           <div className="offer-featured__media">
             <img alt="" loading="lazy" decoding="async" className="object-cover" style={FILL} src={img(top.id)} />
-            <span className="offer-featured__pills"><span className="offer-pill offer-pill--featured">{STAR}Destacado</span></span>
+            <span className="offer-featured__pills"><span className="offer-pill offer-pill--featured">{STAR}Destacado</span>{top.ganaya && <GanaYaBadge />}</span>
             <span className="offer-featured__count">{CAMERA}1/{top.photos}</span>
           </div>
           <div className="offer-featured__like"><Like /></div>
@@ -98,6 +101,7 @@ export default function VmcCarroGallery(): JSX.Element {
                 <span className="offer-row__thumb"><img alt="" loading="lazy" decoding="async" className="object-cover" style={FILL} src={img(o.id)} /></span>
                 <div className="offer-row__like"><Like /></div>
                 <div className="offer-row__main">
+                  {o.ganaya && <GanaYaBadge />}
                   <h3 className="offer-row__title">{o.name} {o.year}</h3>
                   <p className="offer-row__meta">{o.gear} · {o.fuel}</p>
                   <p className="offer-row__foot">{o.city} · Cierra {cierre(o.at, now)}</p>
@@ -254,4 +258,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce){.offer-row:has(.offer-row__hit:focus-visible) .offer-row__thumb img { transform: none; }}
 /* VM_CSS pone text-wrap: balance a h2/h3 de la landing; aquí manda el nowrap + ellipsis de producción. */
 .vm .offer-gallery :is(h2, h3) { text-wrap: nowrap; }
-`;
+/* Ganá Ya (vmc-index-lab): las pills del destacado dejan libre el corazón y bajan de línea si no caben. */
+.offer-featured__pills { right: 46px; flex-wrap: wrap; }
+.offer-row__main .gy-badge { justify-self: start; }
+` + GANAYA_BADGE_CSS;
