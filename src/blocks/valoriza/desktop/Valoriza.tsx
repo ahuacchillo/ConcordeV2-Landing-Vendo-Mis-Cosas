@@ -350,6 +350,31 @@ const VZ_CSS = `
 @keyframes vz-out { 0%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-20px); } }
 @keyframes vz-in { 0% { opacity: 0; transform: translateY(20px); } 12%, 100% { opacity: 1; transform: none; } }
 @keyframes vz-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Gráficos que se arman al entrar en pantalla: scroll-driven en CSS, sin JS (Chrome/Edge/Safari 26).
+   Sin soporte o con movimiento reducido quedan estáticos y completos. Escalonado por rangos, no por delays. */
+@keyframes vz-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes vz-pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes vz-sheen { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+.vz-ab tbody tr:hover th, .vz-ab tbody tr:hover td { background: #FBF9FF; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vz-ab tbody tr, .vz-ab tfoot tr, .vz-formula li { animation: vz-rise linear both; animation-timeline: view(); }
+    .vz-ab tbody tr:nth-child(1) { animation-range: entry 0% entry 70%; }
+    .vz-ab tbody tr:nth-child(2) { animation-range: entry 20% entry 90%; }
+    .vz-ab tbody tr:nth-child(3) { animation-range: entry 30% entry 90%; }
+    .vz-ab tfoot tr { animation-range: entry 40% entry 100%; }
+    .vz-ab__bar i { transform-origin: left center; animation: vz-fill linear both; animation-timeline: view(); animation-range: entry 60% cover 20%; }
+    .vz-ab__bar.is-high i { animation-range: entry 50% cover 15%; }
+    .vz-formula li:nth-child(1) { animation-range: entry 0% entry 60%; }
+    .vz-formula li:nth-child(2) { animation-range: entry 15% entry 75%; }
+    .vz-formula li:nth-child(3) { animation-range: entry 30% entry 90%; }
+    .vz-formula li:nth-child(4) { animation-range: entry 45% entry 100%; }
+    .vz-formula__op { animation: vz-pop linear both; animation-timeline: view(); animation-range: entry 50% entry 100%; }
+    .vz-formula li.is-result::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.22) 50%, transparent 62%) 0 0 / 250% 100% no-repeat;
+      animation: vz-sheen linear both; animation-timeline: view(); animation-range: cover 25% cover 60%; }
+  }
+}
 @supports (animation-timeline: view()) {
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     .vz-story { padding-bottom: 0; }

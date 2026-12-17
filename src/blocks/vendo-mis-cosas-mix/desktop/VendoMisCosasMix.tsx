@@ -283,6 +283,17 @@ const VM_CSS = `
 .vm-steps li { display: grid; grid-template-rows: 36px minmax(0, 52px); place-items: center; min-height: 132px; gap: 10px; padding: 16px 12px; border: 1px solid #DED4F2; border-radius: 14px; text-align: center; background: #fff; box-shadow: 0 10px 18px -16px rgba(53,19,117,0.6); }
 .vm-steps li span { display: grid; gap: 2px; font-size: 14px; line-height: 18px; font-weight: 800; color: var(--v700); }
 .vm-steps li small { font-size: 11px; line-height: 14px; font-weight: 700; color: var(--muted); }
+/* Las cuatro tarjetas suben escalonadas al entrar en pantalla (scroll-driven, sin JS); sin soporte o con movimiento reducido: estáticas. */
+@keyframes vm-rise { from { opacity: 0; transform: translateY(16px); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vm-steps li { animation: vm-rise linear both; animation-timeline: view(); }
+    .vm-steps li:nth-child(1) { animation-range: entry 0% entry 60%; }
+    .vm-steps li:nth-child(2) { animation-range: entry 15% entry 75%; }
+    .vm-steps li:nth-child(3) { animation-range: entry 30% entry 90%; }
+    .vm-steps li:nth-child(4) { animation-range: entry 45% entry 100%; }
+  }
+}
 
 /* Bloques centrados: píldora, titular, bajada, cifras. */
 .vm-center { display: grid; justify-items: center; text-align: center; gap: 16px; padding: 68px 32px 56px; border: 1px solid var(--line); border-radius: 20px; box-shadow: none; background: #fff; }

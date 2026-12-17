@@ -200,6 +200,23 @@ const VC_CSS = `
   .vc-coins { gap: 14px; }
   .vc-coins dt { font-size: 26px; line-height: 32px; }
 }
+
+/* Movimiento: los pasos están en el primer pantallazo, así que entran por tiempo al cargar (escalonados);
+   la moneda gira y las cifras suben al entrar en pantalla (scroll-driven). Con movimiento reducido: estático. */
+@keyframes vc-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes vc-coin { from { opacity: 0; transform: perspective(400px) rotateY(-540deg) scale(0.6); } }
+@media (prefers-reduced-motion: no-preference) {
+  .vc-steps li { animation: vc-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .vc-steps li:nth-child(1) { animation-delay: 160ms; }
+  .vc-steps li:nth-child(2) { animation-delay: 240ms; }
+  .vc-steps li:nth-child(3) { animation-delay: 320ms; }
+  .vc-steps li:nth-child(4) { animation-delay: 400ms; }
+  @supports (animation-timeline: view()) {
+    .vc-coins img { animation: vc-coin linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }
+    .vc-coins div { animation: vc-rise linear both; animation-timeline: view(); animation-range: entry 20% cover 30%; }
+    .vc-coins div:last-of-type { animation-range: entry 50% cover 40%; }
+  }
+}
 `;
 
 export default function VendoMiCarroMix(): JSX.Element {
